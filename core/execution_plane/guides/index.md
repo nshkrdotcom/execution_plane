@@ -8,6 +8,10 @@ semantic APIs.
 
 ## Published Surfaces
 
+- `ExecutionPlane.Runtime.SettlementReceipt.V1` records cleanup evidence for one
+  attempt. A stop acknowledgment alone cannot prove cleanup. Use `new/1` to
+  validate the receipt before accepting its evidence.
+
 - `ExecutionPlane.Contracts`: versioned carried contract structs and
   normalizers
 - `ExecutionPlane.Kernel`: route validation and pure dispatch planning

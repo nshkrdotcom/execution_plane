@@ -1,6 +1,9 @@
 # Changelog
 
-## Unreleased
+## 0.3.3 - 2026-12-11
+
+- Add the native settlement receipt V1 type with a bounded wire codec and attempt-scoped evidence validation.
+- Update ExDoc to 0.40.5 in the package requirement and lockfile.
 
 ## 0.3.2 - 2026-11-11
 
