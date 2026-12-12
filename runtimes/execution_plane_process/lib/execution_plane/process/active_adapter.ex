@@ -7,6 +7,8 @@ defmodule ExecutionPlane.Process.ActiveAdapter do
   alias ExecutionPlane.ProcessExit
 
   @event_tag :execution_plane_process_active
+  @cleanup_timeout_ms 5_000
+  @grace_ms 1_000
 
   def start(request, owner, opts) do
     with {:ok, family_request} <- decode_family_request(request.payload),
@@ -68,8 +70,23 @@ defmodule ExecutionPlane.Process.ActiveAdapter do
   def end_input(%{input?: false}), do: {:error, :process_input_not_supported}
 
   def cancel(%{transport: transport}, _reason) do
-    _ = Transport.interrupt(transport)
-    Transport.force_close(transport)
+    monitor = Process.monitor(transport)
+    started_at = System.monotonic_time(:millisecond)
+    grace_deadline = started_at + @grace_ms
+    cleanup_deadline = started_at + @cleanup_timeout_ms
+
+    try do
+      _result = Transport.interrupt(transport, remaining_ms(grace_deadline))
+
+      receive do
+        {:DOWN, ^monitor, :process, ^transport, _reason} -> :ok
+      after
+        remaining_ms(grace_deadline) ->
+          force_close(transport, monitor, cleanup_deadline)
+      end
+    after
+      Process.demonitor(monitor, [:flush])
+    end
   end
 
   def event(
@@ -119,6 +136,22 @@ defmodule ExecutionPlane.Process.ActiveAdapter do
   end
 
   def event(_handle, _message), do: :ignore
+
+  defp force_close(transport, monitor, deadline) do
+    case Transport.force_close(transport, remaining_ms(deadline)) do
+      :ok ->
+        :ok
+
+      {:error, _reason} = error ->
+        receive do
+          {:DOWN, ^monitor, :process, ^transport, _reason} -> :ok
+        after
+          0 -> error
+        end
+    end
+  end
+
+  defp remaining_ms(deadline), do: max(0, deadline - System.monotonic_time(:millisecond))
 
   defp decode_family_request(%{"family" => "process", "request" => request}),
     do: RuntimeClientGateway.decode_request(request)

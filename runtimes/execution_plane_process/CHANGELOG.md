@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.4 - 2026-12-11
+
+- Require Execution Plane 0.3.3 and pin erlexec 2.6.0 to build a matching native helper from source.
+- This temporary pin excludes later upstream SIGPIPE and process-group cleanup fixes. Revisit it when Hex ships a compatible source and helper pair.
+- Include the systemd stop command in the cleanup timeout and check the recorded cgroup.
+- Bound graceful interrupt and force close under one process cleanup budget. Update ExDoc to 0.40.5.
+
 All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),

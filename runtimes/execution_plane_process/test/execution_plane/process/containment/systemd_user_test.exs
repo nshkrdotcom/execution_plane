@@ -43,6 +43,22 @@ defmodule ExecutionPlane.Process.Containment.SystemdUserTest do
              )
   end
 
+  test "the stop budget includes the systemctl command" do
+    unit = "ep-containment-timeout.service"
+    test_pid = self()
+
+    runner = fn "systemctl", ["--user", "--no-block", "stop", ^unit], _opts ->
+      send(test_pid, {:stop_command, self()})
+      Process.sleep(:infinity)
+    end
+
+    assert {:error, {:containment_stop_timeout, ^unit}} =
+             SystemdUser.stop(unit, timeout_ms: 100, command_runner: runner)
+
+    assert_received {:stop_command, command_pid}
+    refute Process.alive?(command_pid)
+  end
+
   @tag :systemd_user
   test "stop kills a setsid descendant and proves the service cgroup empty" do
     if SystemdUser.available?() do

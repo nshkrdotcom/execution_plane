@@ -13,6 +13,7 @@ defmodule ExecutionPlane.Process.Containment.SystemdUser do
   """
 
   alias ExecutionPlane.Process.Containment
+  alias ExecutionPlane.TaskSupport
 
   @unit_pattern ~r/\A[a-zA-Z0-9][a-zA-Z0-9_.@-]{0,127}\z/
   @default_stop_timeout_ms 30_000
@@ -105,18 +106,29 @@ defmodule ExecutionPlane.Process.Containment.SystemdUser do
 
   @spec stop(Containment.t() | String.t(), keyword()) :: :ok | {:error, term()}
   def stop(handle_or_unit, opts \\ []) do
-    unit = unit_id(handle_or_unit)
     timeout_ms = Keyword.get(opts, :timeout_ms, @default_stop_timeout_ms)
 
     with :ok <- validate_timeout(timeout_ms),
-         {output, code} <- command(opts, "systemctl", ["--user", "stop", unit]),
-         true <-
-           code in [0, 3, 4, 5] || {:error, {:systemctl_stop_failed, code, String.trim(output)}},
-         :ok <- wait_for_empty(unit, timeout_ms, opts) do
-      :ok
-    else
-      {:error, _reason} = error -> error
-      false -> {:error, :systemctl_stop_failed}
+         {:ok, task} <-
+           TaskSupport.async_nolink(fn -> stop_and_observe(handle_or_unit, timeout_ms, opts) end) do
+      case TaskSupport.await(task, timeout_ms) do
+        {:ok, result} -> result
+        {:error, :timeout} -> {:error, {:containment_stop_timeout, unit_id(handle_or_unit)}}
+        {:exit, reason} -> {:error, {:containment_observer_exit, reason}}
+      end
+    end
+  end
+
+  defp stop_and_observe(handle_or_unit, timeout_ms, opts) do
+    unit = unit_id(handle_or_unit)
+    deadline = System.monotonic_time(:millisecond) + timeout_ms
+
+    case command(opts, "systemctl", ["--user", "--no-block", "stop", unit]) do
+      {_output, code} when code in [0, 3, 4, 5] ->
+        do_wait_for_empty(handle_or_unit, deadline, opts)
+
+      {output, code} ->
+        {:error, {:systemctl_stop_failed, code, String.trim(output)}}
     end
   end
 
@@ -124,12 +136,11 @@ defmodule ExecutionPlane.Process.Containment.SystemdUser do
           {:ok, boolean()} | {:error, {:systemctl_status_failed, integer(), String.t()}}
   def empty?(handle_or_unit, opts \\ []) do
     case status(handle_or_unit, opts) do
-      {:ok, %{state: state, populated?: populated?}}
-      when state in [:inactive, :failed] and populated? in [false, nil] ->
-        {:ok, true}
+      {:ok, %{state: state, populated?: false}} when state in [:inactive, :failed] ->
+        {:ok, recorded_cgroup_empty?(handle_or_unit)}
 
-      {:ok, %{populated?: false}} ->
-        {:ok, true}
+      {:ok, %{state: state, control_group: nil}} when state in [:inactive, :failed] ->
+        {:ok, recorded_cgroup_empty?(handle_or_unit)}
 
       {:ok, _status} ->
         {:ok, false}
@@ -138,6 +149,11 @@ defmodule ExecutionPlane.Process.Containment.SystemdUser do
         error
     end
   end
+
+  defp recorded_cgroup_empty?(%Containment{control_group: group}) when is_binary(group),
+    do: populated?(group) == false
+
+  defp recorded_cgroup_empty?(_handle_or_unit), do: true
 
   defp start_args(unit, program, argv, opts) do
     with :ok <- validate_cwd(Keyword.get(opts, :cwd)),
@@ -190,22 +206,19 @@ defmodule ExecutionPlane.Process.Containment.SystemdUser do
     end
   end
 
-  defp wait_for_empty(unit, timeout_ms, opts) do
-    deadline = System.monotonic_time(:millisecond) + timeout_ms
-    do_wait_for_empty(unit, deadline, opts)
-  end
-
-  defp do_wait_for_empty(unit, deadline, opts) do
-    case empty?(unit, opts) do
+  defp do_wait_for_empty(handle_or_unit, deadline, opts) do
+    case empty?(handle_or_unit, opts) do
       {:ok, true} ->
         :ok
 
       {:ok, false} ->
-        if System.monotonic_time(:millisecond) < deadline do
-          Process.sleep(@poll_interval_ms)
-          do_wait_for_empty(unit, deadline, opts)
+        remaining = deadline - System.monotonic_time(:millisecond)
+
+        if remaining > 0 do
+          Process.sleep(min(remaining, @poll_interval_ms))
+          do_wait_for_empty(handle_or_unit, deadline, opts)
         else
-          {:error, {:containment_not_empty, unit}}
+          {:error, {:containment_stop_timeout, unit_id(handle_or_unit)}}
         end
 
       {:error, _reason} = error ->

@@ -183,7 +183,13 @@ defmodule ExecutionPlane.Process.Transport do
   """
   @spec force_close(t()) :: :ok | {:error, {:transport, Error.t()}}
   def force_close(transport) when is_pid(transport) do
-    do_force_close(transport, @default_force_close_timeout_ms)
+    force_close(transport, @default_force_close_timeout_ms)
+  end
+
+  @doc "Forces closure within the caller's remaining cleanup budget."
+  @spec force_close(t(), non_neg_integer()) :: :ok | {:error, {:transport, Error.t()}}
+  def force_close(transport, timeout_ms) do
+    do_force_close(transport, timeout_ms)
   end
 
   @doc """
@@ -191,7 +197,13 @@ defmodule ExecutionPlane.Process.Transport do
   """
   @spec interrupt(t()) :: :ok | {:error, {:transport, Error.t()}}
   def interrupt(transport) when is_pid(transport) do
-    case safe_call(transport, :interrupt) do
+    interrupt(transport, @default_call_timeout_ms)
+  end
+
+  @doc "Requests interrupt within the caller's remaining cleanup budget."
+  @spec interrupt(t(), non_neg_integer()) :: :ok | {:error, {:transport, Error.t()}}
+  def interrupt(transport, timeout_ms) do
+    case safe_call(transport, :interrupt, timeout_ms) do
       {:ok, result} ->
         normalize_call_result(result)
 

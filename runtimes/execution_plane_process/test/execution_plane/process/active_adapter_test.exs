@@ -44,6 +44,23 @@ defmodule ExecutionPlane.Process.ActiveAdapterTest do
     assert_eventually_disconnected(handle.transport)
   end
 
+  test "a cooperative interrupt preserves the lower process exit code" do
+    command = "trap 'exit 0' INT; echo ready; while read line; do :; done"
+    request = execution_request("/bin/sh", ["-c", command], "pipe")
+
+    assert {:ok, handle} =
+             Process.active_start(request, self(),
+               working_directories: %{"workspace://tmp" => "/tmp"},
+               environment_materializations: %{"environment://empty" => %{}}
+             )
+
+    assert {:ok, {:output, %{"data" => "ready"}}} = receive_active_event(handle)
+    assert :ok = Process.active_cancel(handle, "cooperative_stop", [])
+    assert {:ok, {:terminal, "completed", result}} = receive_active_event(handle)
+    assert result.output["process_exit"]["code"] == 0
+    assert_eventually_disconnected(handle.transport)
+  end
+
   test "unknown materialization refs fail closed before spawn" do
     assert {:error, {:unknown_process_materialization, :working_directory, "workspace://tmp"}} =
              Process.active_start(execution_request("/bin/true", [], "none"), self(),
