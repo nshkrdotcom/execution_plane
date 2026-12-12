@@ -19,6 +19,7 @@ erl_crash.dump
 
 # Ignore package tarball (built via "mix hex.build").
 execution_plane-*.tar
+execution_plane_*-*.tar
 
 # Temporary files, for example, from tests.
 /tmp/
