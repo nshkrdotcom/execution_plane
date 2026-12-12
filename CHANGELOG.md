@@ -1,5 +1,9 @@
 # Changelog
 
+## CLI dependencies - 2026-12-11
+
+- Release Core 0.3.3, Process 0.3.4 and JSON-RPC 0.2.3 for attempt-scoped receipts and bounded process cleanup.
+
 ## Dependency refresh - 2026-11-11
 
 - Refresh dependencies across the workspace. Release the core package before the dependent Process, JSON-RPC, and HTTP packages.

@@ -1,6 +1,6 @@
 # Usage
 
-This guide targets `execution_plane_jsonrpc ~> 0.2.2`.
+This guide targets `execution_plane_jsonrpc ~> 0.2.3`.
 
 The main helper is `ExecutionPlane.JsonRpc.call/2`.
 

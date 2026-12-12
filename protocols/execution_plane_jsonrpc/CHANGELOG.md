@@ -5,11 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 0.2.3 - 2026-12-11
+
+- Require Execution Plane 0.3.3 and update ExDoc to 0.40.5. The JSON-RPC wire format is unchanged.
+
 ## 0.2.2 - 2026-11-11
 
 - Refresh dependency requirements and the Hex lockfile.
-
-## [Unreleased]
 
 ## [0.2.1] - 2026-10-26
 
