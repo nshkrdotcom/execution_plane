@@ -1,13 +1,16 @@
 # Usage
 
-The main helper is `ExecutionPlane.Process.run/2`.
+Pass an idempotency key for the logical operation in the lineage options.
+Reuse the key only when retrying that operation.
 
 ```elixir
 {:ok, result} =
-  ExecutionPlane.Process.run(%{
-    command: "echo",
-    argv: ["hello"]
-  })
+  ExecutionPlane.Process.run(
+    %{command: "/usr/bin/printf", argv: ["hello"]},
+    lineage: %{idempotency_key: "example-greeting-1"}
+  )
+
+%{exit: %{code: 0}, stdout: "hello"} = result.outcome.raw_payload
 ```
 
 The package also exposes the lower process lane adapter and transport helpers
