@@ -2,9 +2,9 @@
 
 ## Decision
 
-`/home/home/p/g/n/cli_subprocess_core` remains the CLI family kit.
+`../cli_subprocess_core` remains the CLI family kit.
 
-It will sit above `/home/home/p/g/n/execution_plane`.
+It will sit above `../execution_plane`.
 
 It will not remain the owner of raw lower process/runtime mechanics.
 

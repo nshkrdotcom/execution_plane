@@ -2,9 +2,9 @@
 
 ## Decision
 
-`/home/home/p/g/n/pristine` remains the shared HTTP semantic runtime.
+`../pristine` remains the shared HTTP semantic runtime.
 
-It emits `HttpExecutionIntent.v1` and delegates lower execution to `/home/home/p/g/n/execution_plane`.
+It emits `HttpExecutionIntent.v1` and delegates lower execution to `../execution_plane`.
 
 ## Rationale
 

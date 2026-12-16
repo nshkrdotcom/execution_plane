@@ -8,7 +8,7 @@ Do not:
 
 - add transitional public APIs as the long-term target
 - preserve duplicate runtime owners after a capability wave closes
-- keep `/home/home/p/g/n/external_runtime_transport` as an active architecture owner once its covered capabilities have moved
+- keep `../external_runtime_transport` as an active architecture owner once its covered capabilities have moved
 
 Before broad adoption begins, freeze:
 

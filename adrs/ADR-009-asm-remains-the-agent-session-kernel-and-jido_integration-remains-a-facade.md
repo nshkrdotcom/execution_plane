@@ -2,8 +2,8 @@
 
 ## Decision
 
-- `/home/home/p/g/n/agent_session_manager` remains the agent session kernel
-- `/home/home/p/g/n/jido_integration` serves the public runtime-driver and contract facade via `Jido.Integration.V2`
+- `../agent_session_manager` remains the agent session kernel
+- `../jido_integration` serves the public runtime-driver and contract facade via `Jido.Integration.V2`
 
 Neither repo becomes the Execution Plane.
 

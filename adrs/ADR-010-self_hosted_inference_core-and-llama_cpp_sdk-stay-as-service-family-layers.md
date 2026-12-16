@@ -2,8 +2,8 @@
 
 ## Decision
 
-- `/home/home/p/g/n/self_hosted_inference_core` remains the service-runtime family kit
-- `/home/home/p/g/n/llama_cpp_sdk` remains a backend package
+- `../self_hosted_inference_core` remains the service-runtime family kit
+- `../llama_cpp_sdk` remains a backend package
 
 They adopt Execution Plane process/runtime contracts below them.
 

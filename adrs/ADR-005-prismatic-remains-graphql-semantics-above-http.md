@@ -2,7 +2,7 @@
 
 ## Decision
 
-`/home/home/p/g/n/prismatic` stays a GraphQL semantic layer above `/home/home/p/g/n/pristine`.
+`../prismatic` stays a GraphQL semantic layer above `../pristine`.
 
 It must not become a lower runtime or transport repo and must converge on the same lower HTTP execution substrate as the rest of the stack.
 

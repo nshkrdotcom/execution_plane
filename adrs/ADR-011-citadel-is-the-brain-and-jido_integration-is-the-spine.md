@@ -2,8 +2,8 @@
 
 ## Decision
 
-- `/home/home/p/g/n/citadel` owns authority compilation, installation revision, host ingress, policy packs, `BoundaryIntent`, `TopologyIntent`, `InvocationRequest.V2`, `KernelSnapshot`, `SignalIngress`, `BoundaryLeaseTracker`, and authors `AuthorityDecision.v1`
-- `/home/home/p/g/n/jido_integration` owns durable truth, boundary/session descriptors, approvals, lease lineage, route selection, replay, and callback truth
+- `../citadel` owns authority compilation, installation revision, host ingress, policy packs, `BoundaryIntent`, `TopologyIntent`, `InvocationRequest.V2`, `KernelSnapshot`, `SignalIngress`, `BoundaryLeaseTracker`, and authors `AuthorityDecision.v1`
+- `../jido_integration` owns durable truth, boundary/session descriptors, approvals, lease lineage, route selection, replay, and callback truth
 
 Neither repo owns live Execution Plane mechanics.
 

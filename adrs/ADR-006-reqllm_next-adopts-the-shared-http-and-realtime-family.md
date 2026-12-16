@@ -2,9 +2,9 @@
 
 ## Decision
 
-`/home/home/p/g/n/reqllm_next` keeps provider, session, model, and realtime semantics but stops owning direct HTTP, SSE, and WebSocket runtime mechanics.
+`../reqllm_next` keeps provider, session, model, and realtime semantics but stops owning direct HTTP, SSE, and WebSocket runtime mechanics.
 
-It converges on `/home/home/p/g/n/execution_plane` for lower HTTP and realtime execution.
+It converges on `../execution_plane` for lower HTTP and realtime execution.
 
 ## Rationale
 

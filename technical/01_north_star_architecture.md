@@ -126,7 +126,7 @@ Cross-cutting infrastructure:
 - The Execution Plane owns execution facts, not durable execution truth.
 - Semantic family kits must not be flattened into the Execution Plane.
 - `jido_integration` carries contracts but must not turn the Execution Plane into the public product API.
-- `mezzanine` owns Temporal. Use `just dev-up` in `/p/g/n/mezzanine`; do not use raw `temporal server start-dev`.
+- `mezzanine` owns Temporal. Use `just dev-up` in `../mezzanine`; do not use raw `temporal server start-dev`.
 - `app_kit` is the product boundary. Product code must pass `mix app_kit.no_bypass`.
 - `outer_brain` must not own governed writes, access graph mutation, or proof tokens.
 - Memory updates are supersession, never mutation: new rows with parent links; existing provenance is immutable.
