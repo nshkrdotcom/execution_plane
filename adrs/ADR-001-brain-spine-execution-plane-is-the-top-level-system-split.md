@@ -27,4 +27,4 @@ The current plan also includes layers above the original three-layer model:
 
 The original decision stands: the three layers own what they own, and no layer may cross boundaries. The expanded stack makes the governance, semantic runtime, and product boundary layers explicit above Spine.
 
-See: `/home/home/jb/docs/20260424/foundational_stack_architecture_synthesis/foundational_architecture_synthesis.md`
+See: `../brainstorms/nshkrdotcom/docs/20260424/foundational_stack_architecture_synthesis/foundational_architecture_synthesis.md`
