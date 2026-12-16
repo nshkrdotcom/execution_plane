@@ -56,11 +56,11 @@ Direction:
 
 Owner:
 
-- `/home/home/p/g/n/citadel` (Brain; authority compilation and policy direction)
+- `citadel` (Brain; authority compilation and policy direction)
 
 Carrier and durable persistence owner:
 
-- `/home/home/p/g/n/jido_integration`
+- `jido_integration`
 
 Core fields:
 
@@ -86,7 +86,7 @@ Direction:
 
 Owner:
 
-- `/home/home/p/g/n/jido_integration`
+- `jido_integration`
 
 Purpose:
 
@@ -142,9 +142,9 @@ Core fields:
 
 Used by:
 
-- `/home/home/p/g/n/pristine`
-- `/home/home/p/g/n/prismatic`
-- `/home/home/p/g/n/reqllm_next`
+- `pristine`
+- `prismatic`
+- `reqllm_next`
 
 Core fields:
 
@@ -161,8 +161,8 @@ Core fields:
 
 Used by:
 
-- `/home/home/p/g/n/cli_subprocess_core`
-- `/home/home/p/g/n/self_hosted_inference_core`
+- `cli_subprocess_core`
+- `self_hosted_inference_core`
 - process-backed control lanes
 
 Core fields:
@@ -180,7 +180,7 @@ Core fields:
 
 Used by:
 
-- `/home/home/p/g/n/codex_sdk`
+- `codex_sdk`
 - provider CLI control planes
 
 Core fields:
@@ -456,11 +456,11 @@ Each failure class must document:
 
 Execution-plane contracts live in:
 
-- `/home/home/p/g/n/execution_plane/core/execution_plane_contracts`
+- `core/execution_plane_contracts`
 
 They may be carried by:
 
-- `/home/home/p/g/n/jido_integration` (public facade: `Jido.Integration.V2`)
-- `/home/home/p/g/n/agent_session_manager`
+- `jido_integration` (public facade: `Jido.Integration.V2`)
+- `agent_session_manager`
 
 They must not be exposed wholesale as the public product API of higher repos.

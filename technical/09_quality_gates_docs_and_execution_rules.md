@@ -62,7 +62,7 @@ If a wave exposes an upstream defect in a dependency repo that blocks closure of
 
 ## Brain Repo Rule (Updated 2026-04-24)
 
-The Brain is `/home/home/p/g/n/citadel`.
+The Brain is `citadel`.
 
 - `JIDO_BRAIN_CONTRACT_CONTEXT/` preserves the packet's Brain-side contract lineage
 - read `citadel`'s `AGENTS.md` and source as the current Brain-side truth

@@ -6,8 +6,8 @@
 
 Packages:
 
-- `/home/home/p/g/n/execution_plane/runtimes/execution_plane_process`
-- `/home/home/p/g/n/execution_plane/protocols/execution_plane_jsonrpc`
+- `runtimes/execution_plane_process`
+- `protocols/execution_plane_jsonrpc`
 - relevant placement packages
 
 Own:
@@ -28,7 +28,7 @@ Do not own:
 
 Repo:
 
-- `/home/home/p/g/n/cli_subprocess_core`
+- `cli_subprocess_core`
 
 After refactor it owns:
 
@@ -45,7 +45,7 @@ It no longer owns:
 
 ## Provider SDK Roles
 
-### `/home/home/p/g/n/codex_sdk`
+### `codex_sdk`
 
 Keeps:
 
@@ -58,7 +58,7 @@ Moves:
 
 - exec JSONL and app-server subprocess mechanics onto Execution Plane process and JSON-RPC primitives
 
-### `/home/home/p/g/n/claude_agent_sdk`
+### `claude_agent_sdk`
 
 Keeps:
 
@@ -69,7 +69,7 @@ Moves:
 
 - the common CLI runtime lane onto the Execution Plane-backed `cli_subprocess_core`
 
-### `/home/home/p/g/n/gemini_cli_sdk` and `/home/home/p/g/n/amp_sdk`
+### `gemini_cli_sdk` and `amp_sdk`
 
 Keep:
 
@@ -84,7 +84,7 @@ Move:
 
 Repo:
 
-- `/home/home/p/g/n/agent_session_manager`
+- `agent_session_manager`
 
 After refactor it:
 
@@ -97,7 +97,7 @@ After refactor it:
 
 Repo:
 
-- `/home/home/p/g/n/jido_integration` (public facade: `Jido.Integration.V2`)
+- `jido_integration` (public facade: `Jido.Integration.V2`)
 
 After refactor it:
 

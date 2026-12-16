@@ -15,7 +15,7 @@ Provide:
 
 Repo:
 
-- `/home/home/p/g/n/self_hosted_inference_core`
+- `self_hosted_inference_core`
 
 Keeps ownership of:
 
@@ -31,7 +31,7 @@ It consumes raw execution facts from the Execution Plane and projects durable me
 
 Repo:
 
-- `/home/home/p/g/n/llama_cpp_sdk`
+- `llama_cpp_sdk`
 
 Keeps ownership of:
 

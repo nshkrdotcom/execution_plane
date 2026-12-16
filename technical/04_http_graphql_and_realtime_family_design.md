@@ -6,9 +6,9 @@ The lower HTTP/realtime substrate lives in the Execution Plane, but it does not 
 
 Execution Plane packages used by this slice:
 
-- `/home/home/p/g/n/execution_plane/protocols/execution_plane_http`
-- `/home/home/p/g/n/execution_plane/streaming/execution_plane_sse`
-- `/home/home/p/g/n/execution_plane/streaming/execution_plane_websocket`
+- `protocols/execution_plane_http`
+- `streaming/execution_plane_sse`
+- `streaming/execution_plane_websocket`
 - placement packages used for egress execution
 
 Those packages own:
@@ -23,7 +23,7 @@ They do not own semantic HTTP, GraphQL, or provider semantics.
 
 ## Target Repo Roles
 
-### `/home/home/p/g/n/pristine`
+### `pristine`
 
 After refactor:
 
@@ -37,7 +37,7 @@ Public surface rule:
 - `pristine` exposes semantic request/response APIs
 - `execution_plane_http` stays an internal dependency seam, not the new public API of `pristine`
 
-### `/home/home/p/g/n/prismatic`
+### `prismatic`
 
 After refactor:
 
@@ -46,7 +46,7 @@ After refactor:
 - compiles GraphQL operations into HTTP execution plans
 - reuses the same lower HTTP execution substrate via `pristine` or a shared lower contract path
 
-### `/home/home/p/g/n/reqllm_next`
+### `reqllm_next`
 
 After refactor:
 
@@ -57,14 +57,14 @@ After refactor:
 
 This packet does not require `reqllm_next` to become a thin wrapper over `pristine` public APIs. It requires convergence on the same lower execution substrate.
 
-### `/home/home/p/g/n/notion_sdk` and `/home/home/p/g/n/github_ex`
+### `notion_sdk` and `github_ex`
 
 After refactor:
 
 - remain thin SDKs above `pristine`
 - update docs and guides to explain the new lower execution path
 
-### `/home/home/p/g/n/linear_sdk`
+### `linear_sdk`
 
 After refactor:
 

@@ -2,12 +2,12 @@
 
 ## Repo
 
-`/home/home/p/g/n/execution_plane` is a workspace-style lower
+`execution_plane` is a workspace-style lower
 execution-plane repo with common substrate homes, lane package homes, node
 runtime homes, and reserved future target/sandbox homes.
 
 ```text
-/home/home/p/g/n/execution_plane
+execution_plane
   /mix.exs                                  # non-published Blitz workspace
   /core/execution_plane                     # publishable execution_plane package
   /core/execution_plane/core/execution_plane_contracts
@@ -186,41 +186,41 @@ honest weak local execution, not a sandbox isolation claim.
 
 Family kits:
 
-- `/home/home/p/g/n/pristine`
-- `/home/home/p/g/n/prismatic`
-- `/home/home/p/g/n/cli_subprocess_core`
-- `/home/home/p/g/n/self_hosted_inference_core`
-- `/home/home/p/g/n/reqllm_next`
+- `pristine`
+- `prismatic`
+- `cli_subprocess_core`
+- `self_hosted_inference_core`
+- `reqllm_next`
 
 Provider and product repos:
 
-- `/home/home/p/g/n/notion_sdk`
-- `/home/home/p/g/n/github_ex`
-- `/home/home/p/g/n/linear_sdk`
-- `/home/home/p/g/n/codex_sdk`
-- `/home/home/p/g/n/claude_agent_sdk`
-- `/home/home/p/g/n/gemini_cli_sdk`
-- `/home/home/p/g/n/amp_sdk`
-- `/home/home/p/g/n/llama_cpp_sdk`
+- `notion_sdk`
+- `github_ex`
+- `linear_sdk`
+- `codex_sdk`
+- `claude_agent_sdk`
+- `gemini_cli_sdk`
+- `amp_sdk`
+- `llama_cpp_sdk`
 
 Orchestration and control:
 
-- `/home/home/p/g/n/agent_session_manager`
-- `/home/home/p/g/n/jido_integration` (Spine; public facade `Jido.Integration.V2`)
-- `/home/home/p/g/n/citadel` (Brain; authority compilation; `AuthorityDecision.v1` author)
+- `agent_session_manager`
+- `jido_integration` (Spine; public facade `Jido.Integration.V2`)
+- `citadel` (Brain; authority compilation; `AuthorityDecision.v1` author)
 
 Durable substrate, semantic runtime, and product boundary:
 
-- `/home/home/p/g/n/mezzanine` (Temporal; PackModel; lifecycle/execution/decision engines; promotion; audit)
-- `/home/home/p/g/n/outer_brain` (semantic runtime; recall; context pack; SemanticProvider)
-- `/home/home/p/g/n/app_kit` (northbound product boundary; `mix app_kit.no_bypass`)
-- `/home/home/p/g/n/extravaganza` (product proving ground)
-- `/home/home/p/g/n/ground_plane` (shared lower primitives; Postgres/projection helpers)
-- `/home/home/p/g/n/AITrace` (unified observability)
-- `/home/home/p/g/n/stack_lab` (proof composition)
+- `mezzanine` (Temporal; PackModel; lifecycle/execution/decision engines; promotion; audit)
+- `outer_brain` (semantic runtime; recall; context pack; SemanticProvider)
+- `app_kit` (northbound product boundary; `mix app_kit.no_bypass`)
+- `extravaganza` (product proving ground)
+- `ground_plane` (shared lower primitives; Postgres/projection helpers)
+- `AITrace` (unified observability)
+- `stack_lab` (proof composition)
 
 ## Repo To Retire From Active Ownership
 
-- `/home/home/p/g/n/external_runtime_transport`
+- `external_runtime_transport`
 
-Its core concepts are absorbed into `/home/home/p/g/n/execution_plane`, especially the narrow placement contract and lower process/runtime seam.
+Its core concepts are absorbed into `execution_plane`, especially the narrow placement contract and lower process/runtime seam.

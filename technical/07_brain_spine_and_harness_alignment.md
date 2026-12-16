@@ -1,6 +1,6 @@
 # Brain, Spine, And Harness Alignment
 
-## `/home/home/p/g/n/citadel` (Brain)
+## `citadel` (Brain)
 
 After refactor:
 
@@ -16,7 +16,7 @@ After refactor:
 - may provide an `ExecutionPlane.Authority.Verifier` implementation for node
   hosts, but does not become the node or a lane host
 
-## `/home/home/p/g/n/jido_integration`
+## `jido_integration`
 
 After refactor:
 
@@ -40,7 +40,7 @@ After refactor:
 - must not become the Execution Plane public API
 - must not expose raw lower transport surfaces
 
-## `/home/home/p/g/n/agent_session_manager`
+## `agent_session_manager`
 
 After refactor:
 

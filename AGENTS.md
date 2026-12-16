@@ -223,7 +223,7 @@ the whole plane exists to enable.
 
 ## Native Temporal Development Substrate
 
-- When Temporal runtime behavior is required, use the stack substrate in `/home/home/p/g/n/mezzanine`:
+- When Temporal runtime behavior is required, use the stack substrate in `mezzanine`:
 
 ```bash
 just dev-up

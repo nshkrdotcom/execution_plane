@@ -23,7 +23,7 @@ The corrected method is a subset-complete big bang:
 - contract packet and public-surface rules freeze before broad adoption waves begin
 - conformance is part of delivery, not cleanup
 - upstream fixes are allowed within the active wave when adoption exposes an upstream defect
-- the Brain is `citadel` (`/home/home/p/g/n/citadel`); `JIDO_BRAIN_CONTRACT_CONTEXT/` preserves the packet's Brain-side contract lineage
+- the Brain is `citadel` (`citadel`); `JIDO_BRAIN_CONTRACT_CONTEXT/` preserves the packet's Brain-side contract lineage
 
 ## Capability Waves
 

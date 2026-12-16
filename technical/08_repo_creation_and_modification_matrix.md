@@ -4,7 +4,7 @@
 
 | Path | Status | Role |
 | --- | --- | --- |
-| `/home/home/p/g/n/execution_plane` | new | lower execution-plane workspace and shared runtime substrate |
+| `execution_plane` | new | lower execution-plane workspace and shared runtime substrate |
 
 ## Capability-Wave Legend
 
@@ -59,25 +59,25 @@ It does not attempt to encode every exceptional ADR-016 upstream touch, because 
 
 | Path | Action |
 | --- | --- |
-| `/home/home/p/g/n/pristine` | adopt lower HTTP execution substrate; keep semantic HTTP runtime ownership |
-| `/home/home/p/g/n/prismatic` | adopt shared lower HTTP execution path; keep GraphQL semantics |
-| `/home/home/p/g/n/notion_sdk` | update to the new `pristine` runtime contract and docs |
-| `/home/home/p/g/n/github_ex` | update to the new `pristine` runtime contract and docs |
-| `/home/home/p/g/n/linear_sdk` | update to the new `prismatic` runtime contract and docs |
-| `/home/home/p/g/n/reqllm_next` | adopt shared HTTP/realtime execution substrate and drop repo-local transport ownership |
-| `/home/home/p/g/n/cli_subprocess_core` | become a CLI family kit above Execution Plane process/runtime packages |
-| `/home/home/p/g/n/codex_sdk` | adopt Execution Plane-backed exec and JSON-RPC substrate |
-| `/home/home/p/g/n/claude_agent_sdk` | adopt the Execution Plane-backed common CLI lane |
-| `/home/home/p/g/n/gemini_cli_sdk` | adopt the Execution Plane-backed common CLI lane |
-| `/home/home/p/g/n/amp_sdk` | adopt the Execution Plane-backed common CLI lane |
-| `/home/home/p/g/n/agent_session_manager` | consume execution-plane contracts without owning transport |
-| `/home/home/p/g/n/self_hosted_inference_core` | adopt Execution Plane process/runtime packages while keeping service-runtime ownership |
-| `/home/home/p/g/n/llama_cpp_sdk` | adopt updated service-runtime contracts |
-| `/home/home/p/g/n/jido_integration` | project durable truth into execution-plane contracts; own durable boundary descriptors; expose `Jido.Integration.V2` public facade |
-| `/home/home/p/g/n/citadel` | Brain kernel; authority compilation; `AuthorityDecision.v1` author; align Brain/Spine/Execution Plane split
+| `pristine` | adopt lower HTTP execution substrate; keep semantic HTTP runtime ownership |
+| `prismatic` | adopt shared lower HTTP execution path; keep GraphQL semantics |
+| `notion_sdk` | update to the new `pristine` runtime contract and docs |
+| `github_ex` | update to the new `pristine` runtime contract and docs |
+| `linear_sdk` | update to the new `prismatic` runtime contract and docs |
+| `reqllm_next` | adopt shared HTTP/realtime execution substrate and drop repo-local transport ownership |
+| `cli_subprocess_core` | become a CLI family kit above Execution Plane process/runtime packages |
+| `codex_sdk` | adopt Execution Plane-backed exec and JSON-RPC substrate |
+| `claude_agent_sdk` | adopt the Execution Plane-backed common CLI lane |
+| `gemini_cli_sdk` | adopt the Execution Plane-backed common CLI lane |
+| `amp_sdk` | adopt the Execution Plane-backed common CLI lane |
+| `agent_session_manager` | consume execution-plane contracts without owning transport |
+| `self_hosted_inference_core` | adopt Execution Plane process/runtime packages while keeping service-runtime ownership |
+| `llama_cpp_sdk` | adopt updated service-runtime contracts |
+| `jido_integration` | project durable truth into execution-plane contracts; own durable boundary descriptors; expose `Jido.Integration.V2` public facade |
+| `citadel` | Brain kernel; authority compilation; `AuthorityDecision.v1` author; align Brain/Spine/Execution Plane split
 
 ## Existing Repo To Retire From Active Runtime Ownership
 
 | Path | Action |
 | --- | --- |
-| `/home/home/p/g/n/external_runtime_transport` | remove from active architecture and absorb its concepts into `/home/home/p/g/n/execution_plane` |
+| `external_runtime_transport` | remove from active architecture and absorb its concepts into `execution_plane` |

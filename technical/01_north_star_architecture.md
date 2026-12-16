@@ -6,7 +6,7 @@
 
 Repo:
 
-- `/home/home/p/g/n/citadel`
+- `citadel`
 
 Owns:
 
@@ -33,7 +33,7 @@ Must not own:
 
 Repo:
 
-- `/home/home/p/g/n/jido_integration`
+- `jido_integration`
 
 Owns:
 
@@ -59,7 +59,7 @@ Must not own:
 
 Repo:
 
-- `/home/home/p/g/n/execution_plane`
+- `execution_plane`
 
 Owns:
 
@@ -84,39 +84,39 @@ Must not own:
 
 Family kits that stay above the Execution Plane:
 
-- `/home/home/p/g/n/pristine`
-- `/home/home/p/g/n/prismatic`
-- `/home/home/p/g/n/cli_subprocess_core`
-- `/home/home/p/g/n/self_hosted_inference_core`
-- `/home/home/p/g/n/reqllm_next`
+- `pristine`
+- `prismatic`
+- `cli_subprocess_core`
+- `self_hosted_inference_core`
+- `reqllm_next`
 
 Provider and product repos that stay above those family kits:
 
-- `/home/home/p/g/n/notion_sdk`
-- `/home/home/p/g/n/github_ex`
-- `/home/home/p/g/n/linear_sdk`
-- `/home/home/p/g/n/codex_sdk`
-- `/home/home/p/g/n/claude_agent_sdk`
-- `/home/home/p/g/n/gemini_cli_sdk`
-- `/home/home/p/g/n/amp_sdk`
-- `/home/home/p/g/n/llama_cpp_sdk`
+- `notion_sdk`
+- `github_ex`
+- `linear_sdk`
+- `codex_sdk`
+- `claude_agent_sdk`
+- `gemini_cli_sdk`
+- `amp_sdk`
+- `llama_cpp_sdk`
 
 Orchestration repos that remain above or beside those layers:
 
-- `/home/home/p/g/n/agent_session_manager`
+- `agent_session_manager`
 
 Durable substrate, semantic runtime, and product boundary (above Spine):
 
-- `/home/home/p/g/n/mezzanine` — durable business-semantics substrate; Temporal workflow runtime; PackModel; lifecycle/execution/decision engines; promotion coordinator; proof tokens; audit
-- `/home/home/p/g/n/outer_brain` — semantic-runtime gateway; recall orchestration; private memory write; context pack; SemanticProvider contract
-- `/home/home/p/g/n/app_kit` — northbound product boundary; `mix app_kit.no_bypass` enforcement; operator/work/review surfaces
-- `/home/home/p/g/n/extravaganza` — product proving ground; thin product above AppKit
+- `mezzanine` — durable business-semantics substrate; Temporal workflow runtime; PackModel; lifecycle/execution/decision engines; promotion coordinator; proof tokens; audit
+- `outer_brain` — semantic-runtime gateway; recall orchestration; private memory write; context pack; SemanticProvider contract
+- `app_kit` — northbound product boundary; `mix app_kit.no_bypass` enforcement; operator/work/review surfaces
+- `extravaganza` — product proving ground; thin product above AppKit
 
 Cross-cutting infrastructure:
 
-- `/home/home/p/g/n/ground_plane` — shared lower primitives; Postgres helpers; projection
-- `/home/home/p/g/n/AITrace` — unified observability; Trace/Span/Event/Collector
-- `/home/home/p/g/n/stack_lab` — proof composition; cross-repo harnesses; does not replace owner quality gates
+- `ground_plane` — shared lower primitives; Postgres helpers; projection
+- `AITrace` — unified observability; Trace/Span/Event/Collector
+- `stack_lab` — proof composition; cross-repo harnesses; does not replace owner quality gates
 
 ## Hard Rules
 
