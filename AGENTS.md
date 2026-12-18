@@ -22,7 +22,7 @@ package plus separately published lane packages:
   add-on package for local, SSH, and distributed TUIs.
 
 The repository root `./mix.exs` is a Mix project, but it is not a publishable
-package project. It owns Blitz orchestration and Weld 0.10.0 release tooling;
+package project. It owns Blitz orchestration and Weld 0.20.4 release tooling;
 neither dependency belongs in generated runtime manifests.
 
 ### Which version to bump
@@ -280,7 +280,7 @@ and move that behavior to Jido Integration, Citadel, or Mezzanine.
 
 ## Blitz workspace checks
 
-Root workspace Blitz uses published Hex `~> 0.4.1` by default; `.blitz/` is committed compact impact state after green QC. Source and `mix.exs` changes cascade through reverse workspace dependencies; docs-only changes should stay owner-local.
+Root workspace Blitz uses published Hex `~> 0.6.1` by default; `.blitz/` is committed compact impact state after green QC. Source and `mix.exs` changes cascade through reverse workspace dependencies; docs-only changes should stay owner-local.
 
 ## Dependency Sources And Runtime Env
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## CLI dependencies - 2026-12-18
+
+- Refresh core, process, JSON-RPC and HTTP packages. Retain erlexec and use its 2.7.0 helper. Update Blitz and Weld workspace tooling.
+
 ## CLI dependencies - 2026-12-11
 
 - Release Core 0.3.3, Process 0.3.4 and JSON-RPC 0.2.3 for attempt-scoped receipts and bounded process cleanup.

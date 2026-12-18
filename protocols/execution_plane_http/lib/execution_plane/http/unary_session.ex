@@ -65,56 +65,69 @@ defmodule ExecutionPlane.HTTP.UnarySession do
     receive do
       {:execution_plane_http_unary_finished, ref, worker, result}
       when ref == session.ref and worker == session.worker ->
-        await_worker_exit(session)
-        result
+        case await_worker_exit(session, @cancel_ack_timeout_ms) do
+          :ok -> result
+          {:error, _reason} = error -> error
+        end
 
       {:DOWN, monitor, :process, worker, reason}
       when monitor == session.monitor and worker == session.worker ->
         {:error, {:unary_worker_exit, reason}}
     after
       timeout ->
-        case cancel(session, :await_timeout) do
-          :ok ->
-            _ = await(session)
-            {:error, :timeout}
+        deadline = System.monotonic_time(:millisecond) + @cancel_ack_timeout_ms
 
-          {:error, _} = error ->
-            error
+        with :ok <- cancel_with_timeout(session, :await_timeout, remaining_ms(deadline)),
+             :ok <- await_worker_exit(session, remaining_ms(deadline)) do
+          discard_finished(session)
+          {:error, :timeout}
         end
     end
   end
 
   @doc false
   @spec cancel(t(), term()) :: :ok | {:error, term()}
-  def cancel(%__MODULE__{completed_result: result}, _reason) when not is_nil(result),
-    do: :ok
+  def cancel(session, reason), do: cancel_with_timeout(session, reason, @cancel_ack_timeout_ms)
 
-  def cancel(%__MODULE__{worker: nil}, _reason), do: :ok
+  defp cancel_with_timeout(%__MODULE__{completed_result: result}, _reason, _timeout)
+       when not is_nil(result),
+       do: :ok
 
-  def cancel(%__MODULE__{worker: worker, ref: session_ref}, reason) when is_pid(worker) do
+  defp cancel_with_timeout(%__MODULE__{worker: nil}, _reason, _timeout), do: :ok
+
+  defp cancel_with_timeout(%__MODULE__{worker: worker, ref: session_ref}, reason, timeout)
+       when is_pid(worker) do
     if Process.alive?(worker) do
-      ack_ref = make_ref()
+      ack_ref = :erlang.alias()
       monitor = Process.monitor(worker)
 
       send(
         worker,
-        {:execution_plane_http_unary_cancel, session_ref, reason, self(), ack_ref}
+        {:execution_plane_http_unary_cancel, session_ref, reason, ack_ref, ack_ref}
       )
 
-      receive do
-        {:execution_plane_http_unary_cancel_ack, ^ack_ref, :ok} ->
-          Process.demonitor(monitor, [:flush])
-          :ok
+      try do
+        receive do
+          {:execution_plane_http_unary_cancel_ack, ^ack_ref, result} ->
+            result
 
-        {:DOWN, ^monitor, :process, ^worker, :normal} ->
-          :ok
+          {:DOWN, ^monitor, :process, ^worker, :normal} ->
+            :ok
 
-        {:DOWN, ^monitor, :process, ^worker, exit_reason} ->
-          {:error, {:cancellation_worker_exit, exit_reason}}
+          {:DOWN, ^monitor, :process, ^worker, exit_reason} ->
+            {:error, {:cancellation_worker_exit, exit_reason}}
+        after
+          timeout -> {:error, :cancellation_ack_timeout}
+        end
       after
-        @cancel_ack_timeout_ms ->
-          Process.demonitor(monitor, [:flush])
-          {:error, :cancellation_ack_timeout}
+        :erlang.unalias(ack_ref)
+        Process.demonitor(monitor, [:flush])
+
+        receive do
+          {:execution_plane_http_unary_cancel_ack, ^ack_ref, _result} -> :ok
+        after
+          0 -> :ok
+        end
       end
     else
       :ok
@@ -143,13 +156,27 @@ defmodule ExecutionPlane.HTTP.UnarySession do
     end
   end
 
-  defp await_worker_exit(%__MODULE__{} = session) do
+  defp await_worker_exit(%__MODULE__{} = session, timeout) do
     receive do
       {:DOWN, monitor, :process, worker, _reason}
       when monitor == session.monitor and worker == session.worker ->
         :ok
+    after
+      timeout -> {:error, :unary_worker_exit_timeout}
     end
   end
+
+  defp discard_finished(%__MODULE__{} = session) do
+    receive do
+      {:execution_plane_http_unary_finished, ref, worker, _result}
+      when ref == session.ref and worker == session.worker ->
+        :ok
+    after
+      0 -> :ok
+    end
+  end
+
+  defp remaining_ms(deadline), do: max(0, deadline - System.monotonic_time(:millisecond))
 
   defp demonitor_session(%__MODULE__{monitor: monitor}) when is_reference(monitor) do
     Process.demonitor(monitor, [:flush])

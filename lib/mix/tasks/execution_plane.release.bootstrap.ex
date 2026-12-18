@@ -34,10 +34,10 @@ defmodule Mix.Tasks.ExecutionPlane.Release.Bootstrap do
       Mix.raise("unsupported bootstrap artifact: #{artifact}")
     end
 
-    projection = Weld.project!(@manifest_path, artifact: artifact)
+    projection = Weld.Commands.project!(@manifest_path, artifact: artifact)
     validate_canonical_projection!(projection.build_path)
 
-    bundle_path = Weld.release_bundle_path!(@manifest_path, artifact: artifact)
+    bundle_path = Weld.Commands.release_bundle_path!(@manifest_path, artifact: artifact)
     project_target = Path.join(bundle_path, "project")
 
     File.rm_rf!(bundle_path)

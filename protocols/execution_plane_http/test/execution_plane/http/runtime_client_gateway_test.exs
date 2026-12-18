@@ -60,7 +60,7 @@ defmodule ExecutionPlane.HTTP.RuntimeClientGatewayTest.Client do
   @impl true
   def cancel(ref, opts) do
     notify({:cancel, ref, opts})
-    :ok
+    Keyword.get(opts, :cancel_result, :ok)
   end
 
   defp maybe_send_unary_result(ref, subscriber, opts) do
@@ -210,6 +210,27 @@ defmodule ExecutionPlane.HTTP.RuntimeClientGatewayTest do
 
     assert_receive {:cancel, %{ref: "execution://http/runtime-client-test"}, opts}
     assert opts[:reason] == "unary_result_timeout"
+  end
+
+  test "preserves both the gateway failure and the unconfirmed cancellation" do
+    assert {:error, {:cleanup_failed, :subscription_failed, :runtime_unavailable}} =
+             RuntimeClientGateway.stream(request("incremental"), self(),
+               runtime_client: Client,
+               runtime_client_opts: [
+                 subscribe_error: true,
+                 cancel_result: {:error, :runtime_unavailable}
+               ]
+             )
+
+    assert {:error, {:cleanup_failed, :runtime_result_timeout, :runtime_unavailable}} =
+             RuntimeClientGateway.unary(request("unary"),
+               runtime_client: Client,
+               runtime_client_opts: [
+                 suppress_result: true,
+                 cancel_result: {:error, :runtime_unavailable}
+               ],
+               receive_timeout: 1
+             )
   end
 
   test "rejects mode mismatches and invalid demand before dispatch" do

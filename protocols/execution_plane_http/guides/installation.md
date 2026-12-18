@@ -5,7 +5,7 @@ Add the package as a dependency:
 ```elixir
 def deps do
   [
-    {:execution_plane_http, "~> 0.2.1"}
+    {:execution_plane_http, "~> 0.2.2"}
   ]
 end
 ```

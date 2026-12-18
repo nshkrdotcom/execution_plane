@@ -211,14 +211,14 @@ defmodule ExecutionPlane.HTTP.RuntimeClientGateway do
       :ok ->
         :ok
 
-      {:error, _reason} = error ->
-        _ =
-          client.cancel(
-            active.execution_ref,
-            Keyword.put(client_opts, :reason, "subscription_failed")
-          )
-
-        error
+      {:error, failure} ->
+        cancel_after_failure(
+          active.execution_ref,
+          client,
+          client_opts,
+          "subscription_failed",
+          failure
+        )
     end
   end
 
@@ -231,14 +231,8 @@ defmodule ExecutionPlane.HTTP.RuntimeClientGateway do
       :ok ->
         :ok
 
-      {:error, _reason} = error ->
-        _ =
-          client.cancel(
-            active.execution_ref,
-            Keyword.put(client_opts, :reason, "demand_failed")
-          )
-
-        error
+      {:error, failure} ->
+        cancel_after_failure(active.execution_ref, client, client_opts, "demand_failed", failure)
     end
   end
 
@@ -298,13 +292,13 @@ defmodule ExecutionPlane.HTTP.RuntimeClientGateway do
         )
     after
       timeout ->
-        _ =
-          client.cancel(
-            execution_ref,
-            Keyword.put(client_opts, :reason, "unary_result_timeout")
-          )
-
-        {:error, :runtime_result_timeout}
+        cancel_after_failure(
+          execution_ref,
+          client,
+          client_opts,
+          "unary_result_timeout",
+          :runtime_result_timeout
+        )
     end
   end
 
@@ -428,8 +422,20 @@ defmodule ExecutionPlane.HTTP.RuntimeClientGateway do
     do: {:ok, active}
 
   defp validate_active_execution(%ActiveExecution{} = active, client, opts) do
-    _ = client.cancel(active.execution_ref, Keyword.put(opts, :reason, "runtime_lane_mismatch"))
-    {:error, :runtime_lane_mismatch}
+    cancel_after_failure(
+      active.execution_ref,
+      client,
+      opts,
+      "runtime_lane_mismatch",
+      :runtime_lane_mismatch
+    )
+  end
+
+  defp cancel_after_failure(ref, client, opts, reason, failure) do
+    case client.cancel(ref, Keyword.put(opts, :reason, reason)) do
+      :ok -> {:error, failure}
+      {:error, cleanup_failure} -> {:error, {:cleanup_failed, failure, cleanup_failure}}
+    end
   end
 
   defp receive_timeout(%HTTPRequest{deadline_at: %DateTime{} = deadline}, opts) do

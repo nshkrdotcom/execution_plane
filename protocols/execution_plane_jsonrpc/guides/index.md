@@ -1,6 +1,6 @@
 # JSON-RPC Guide Index
 
-This guide set targets `execution_plane_jsonrpc ~> 0.2.3`.
+This guide set targets `execution_plane_jsonrpc ~> 0.2.4`.
 
 `execution_plane_jsonrpc` publishes a small HexDocs navigation set for the
 package root.

@@ -112,6 +112,7 @@ defmodule ExecutionPlane.Protocols.HTTP do
   """
   @spec cancel_request(request_id() | nil) :: :ok
   def cancel_request(nil), do: :ok
+
   def cancel_request(request_id), do: :httpc.cancel_request(request_id)
 
   defp execute_http_request(
@@ -183,7 +184,7 @@ defmodule ExecutionPlane.Protocols.HTTP do
         normalize_async_response(response, start_ms)
 
       {:execution_plane_http_unary_cancel, ^session_ref, _reason, ack_to, ack_ref}
-      when is_pid(ack_to) and is_reference(ack_ref) ->
+      when is_reference(ack_to) and is_reference(ack_ref) ->
         cancellation_result = cancel_request(request_id)
         send(ack_to, {:execution_plane_http_unary_cancel_ack, ack_ref, cancellation_result})
         Process.demonitor(owner_monitor, [:flush])
@@ -191,7 +192,7 @@ defmodule ExecutionPlane.Protocols.HTTP do
         cancellation_failure_result(start_ms)
 
       {:DOWN, ^owner_monitor, :process, ^owner, _reason} ->
-        :ok = cancel_request(request_id)
+        cancel_request(request_id)
         cancellation_failure_result(start_ms)
     end
   end

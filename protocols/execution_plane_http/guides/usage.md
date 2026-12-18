@@ -80,3 +80,17 @@ construction remain intact.
 
 The package also exposes the lower lane adapter behavior for hosts that need to
 register the HTTP lane explicitly.
+
+
+## Local HTTP settlement
+
+An active local HTTP caller can opt in via the `settlement_attempt_id` option
+and retain the returned session handle. The option requires a Core installation
+with the V1 receipt contract. Use `request_stop_v1/5` and
+`await_settlement_v1/4` with the original execution ID and attempt ID. The
+wait deadline never changes the execution. Receipt retention defaults to 30
+seconds after settlement, bounded by the local session lifetime. Select 1 to
+300,000 milliseconds with `settlement_retention_ms`. After expiry the decision
+still prevents a second stop or new work. Cancellation acceptance alone leaves transport
+closure and remote completion unresolved. Existing active sessions without the
+opt-in continue to use `active_cancel/3`.

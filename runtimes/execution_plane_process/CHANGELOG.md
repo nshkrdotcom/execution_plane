@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.5 - 2026-12-18
+
+- Use erlexec 2.7.0 and verify the native helper with process lifecycle tests.
+
 ## 0.3.4 - 2026-12-11
 
 - Require Execution Plane 0.3.3 and pin erlexec 2.6.0 to build a matching native helper from source.

@@ -62,6 +62,22 @@ defmodule ExecutionPlane.HTTP.UnaryCancellationTest do
     stop_http_server(server)
   end
 
+  test "cancelling after partial HTTP body delivery closes the socket" do
+    {server, endpoint} = start_http_server(:partial_body)
+
+    assert {:ok, session} =
+             HTTP.start_unary(%{url: endpoint, method: "GET", timeout_ms: 10_000},
+               lineage: lineage("partial-body")
+             )
+
+    assert_receive {:http_server_response_started, ^server}, 1_000
+    assert :ok = HTTP.cancel_unary(session, :user_requested)
+    assert_receive {:http_server_socket_closed, ^server, {:error, :closed}}, 1_000
+    assert {:error, result} = HTTP.await_unary(session, 1_000)
+    assert result.outcome.failure.failure_class == :cancellation
+    stop_http_server(server)
+  end
+
   test "owner death cancels the physical request and does not orphan the worker" do
     {server, endpoint} = start_http_server(:hold)
     test_process = self()
@@ -115,6 +131,26 @@ defmodule ExecutionPlane.HTTP.UnaryCancellationTest do
     stop_http_server(server)
   end
 
+  test "a cancellation acknowledgment does not leave a timed-out caller waiting indefinitely" do
+    assert {:ok, session} =
+             HTTP.UnarySession.start(fn owner, ref ->
+               send(owner, {:execution_plane_http_unary_started, ref, :fixture, self()})
+
+               receive do
+                 {:execution_plane_http_unary_cancel, ^ref, _, to, ack} ->
+                   send(to, {:execution_plane_http_unary_cancel_ack, ack, :ok})
+               end
+
+               receive do
+                 :release_fixture -> exit(:normal)
+               end
+             end)
+
+    on_exit(fn -> send(session.worker, :release_fixture) end)
+    assert {:error, :unary_worker_exit_timeout} = HTTP.await_unary(session, 0)
+    assert Process.alive?(session.worker)
+  end
+
   test "a bad method fails before creating an active unary session" do
     assert {:error, result} =
              HTTP.start_unary(
@@ -147,6 +183,17 @@ defmodule ExecutionPlane.HTTP.UnaryCancellationTest do
         send(owner, {:http_server_request, self()})
 
         case response do
+          :partial_body ->
+            :ok =
+              :gen_tcp.send(
+                socket,
+                "HTTP/1.1 200 OK\r\ncontent-length: 16\r\nconnection: close\r\n\r\npartial"
+              )
+
+            send(owner, {:http_server_response_started, self()})
+            closed = :gen_tcp.recv(socket, 0, 5_000)
+            send(owner, {:http_server_socket_closed, self(), closed})
+
           :hold ->
             closed = :gen_tcp.recv(socket, 0, 5_000)
             send(owner, {:http_server_socket_closed, self(), closed})

@@ -12,13 +12,25 @@ defmodule ExecutionPlane.Node.ExecutionWorker do
 
   def start_link(args), do: GenServer.start_link(__MODULE__, args)
 
-  def subscribe(worker, subscriber, fence),
-    do: GenServer.call(worker, {:subscribe, subscriber, fence})
+  def start_effect(worker), do: GenServer.cast(worker, :start_effect)
 
-  def send_input(worker, input, fence), do: GenServer.call(worker, {:send_input, input, fence})
-  def end_input(worker, fence), do: GenServer.call(worker, {:end_input, fence})
-  def status(worker, fence), do: GenServer.call(worker, {:status, fence})
-  def cancel(worker, reason, fence), do: GenServer.call(worker, {:cancel, reason, fence})
+  def subscribe(worker, subscriber, fence),
+    do: call(worker, {:subscribe, subscriber, fence})
+
+  def send_input(worker, input, fence), do: call(worker, {:send_input, input, fence})
+  def end_input(worker, fence), do: call(worker, {:end_input, fence})
+  def status(worker, fence), do: call(worker, {:status, fence})
+  def cancel(worker, reason, fence), do: call(worker, {:cancel, reason, fence})
+
+  defp call(worker, request) do
+    GenServer.call(worker, request)
+  catch
+    :exit, {reason, _call} when reason in [:noproc, :normal, :shutdown] ->
+      {:error, :unknown_execution_ref}
+
+    :exit, {:timeout, _call} ->
+      {:error, :execution_worker_timeout}
+  end
 
   @impl true
   def init(args) do
@@ -48,11 +60,11 @@ defmodule ExecutionPlane.Node.ExecutionWorker do
       subscribers: %{}
     }
 
-    {:ok, state, {:continue, :start_effect}}
+    {:ok, state}
   end
 
   @impl true
-  def handle_continue(:start_effect, state) do
+  def handle_cast(:start_effect, %{status: "accepted"} = state) do
     opts = Keyword.put(state.client_opts, :lane_adapter, state.lane_adapter)
 
     case start_effect(state, opts) do
@@ -65,11 +77,13 @@ defmodule ExecutionPlane.Node.ExecutionWorker do
     end
   end
 
+  def handle_cast(:start_effect, state), do: {:noreply, state}
+
   @impl true
   def handle_call({:subscribe, subscriber, fence}, _from, state) do
     with :ok <- validate_fence(state, fence),
          true <- is_pid(subscriber) do
-      monitor = Process.monitor(subscriber)
+      monitor = Map.get_lazy(state.subscribers, subscriber, fn -> Process.monitor(subscriber) end)
       Enum.each(:queue.to_list(state.events), &deliver(subscriber, state.execution_ref, &1))
 
       {:reply, :ok, %{state | subscribers: Map.put(state.subscribers, subscriber, monitor)}}
@@ -202,24 +216,30 @@ defmodule ExecutionPlane.Node.ExecutionWorker do
     if state.event_count >= state.event_limit do
       overflow(state)
     else
-      event =
-        Event.new!(%{
-          execution_ref: ExecutionRef.new!(ref: state.execution_ref),
-          sequence: state.sequence + 1,
-          kind: kind,
-          emitted_at: DateTime.utc_now(),
-          payload: ExecutionPlane.Boundary.dump_value(payload)
-        })
-
-      Enum.each(Map.keys(state.subscribers), &deliver(&1, state.execution_ref, event))
-
-      %{
-        state
-        | sequence: event.sequence,
-          events: :queue.in(event, state.events),
-          event_count: state.event_count + 1
-      }
+      append_event(state, kind, payload)
     end
+  end
+
+  # Backpressure and the terminal receipt have dedicated slots outside the
+  # ordinary replay limit so a full buffer cannot suppress terminal delivery.
+  defp append_event(state, kind, payload) do
+    event =
+      Event.new!(%{
+        execution_ref: ExecutionRef.new!(ref: state.execution_ref),
+        sequence: state.sequence + 1,
+        kind: kind,
+        emitted_at: DateTime.utc_now(),
+        payload: ExecutionPlane.Boundary.dump_value(payload)
+      })
+
+    Enum.each(Map.keys(state.subscribers), &deliver(&1, state.execution_ref, event))
+
+    %{
+      state
+      | sequence: event.sequence,
+        events: :queue.in(event, state.events),
+        event_count: state.event_count + 1
+    }
   end
 
   defp terminal(%{receipt_ref: receipt} = state, _terminal_state, _result)
@@ -235,7 +255,7 @@ defmodule ExecutionPlane.Node.ExecutionWorker do
       |> Map.put(:input_open?, false)
       |> Map.put(:output_open?, false)
       |> Map.put(:receipt_ref, receipt_ref)
-      |> emit("receipt", %{
+      |> append_event("receipt", %{
         "receipt_ref" => receipt_ref,
         "terminal_state" => terminal_state,
         "execution_result" => result
@@ -268,10 +288,9 @@ defmodule ExecutionPlane.Node.ExecutionWorker do
     _ =
       cancel_effect(state, "event_buffer_overflow")
 
-    # The final receipt must fit, so discard the bounded replay buffer after
-    # delivering the explicit backpressure signal to current subscribers.
+    # Discard the truncated replay and signal backpressure before the receipt.
     state = %{state | events: :queue.new(), event_count: 0, status: "backpressured"}
-    state = emit(state, "backpressure", %{"limit" => state.event_limit})
+    state = append_event(state, "backpressure", %{"limit" => state.event_limit})
     fail(state, :event_buffer_overflow)
   end
 
@@ -343,15 +362,20 @@ defmodule ExecutionPlane.Node.ExecutionWorker do
             active_opts(state)
           )
 
-        if is_pid(state.handle) and Process.alive?(state.handle),
-          do: Process.exit(state.handle, :kill)
-
+        stop_worker_owned_task(state.handle)
         result
 
       true ->
         {:error, :active_cancel_not_supported}
     end
   end
+
+  defp stop_worker_owned_task(%{worker_owned_task: pid}) when is_pid(pid) do
+    Process.exit(pid, :kill)
+    :ok
+  end
+
+  defp stop_worker_owned_task(_target_handle), do: :ok
 
   defp start_effect(state, opts) do
     if Code.ensure_loaded?(state.target_client) and
@@ -365,19 +389,23 @@ defmodule ExecutionPlane.Node.ExecutionWorker do
   defp start_legacy_effect(state, opts) do
     owner = self()
 
-    Task.start(fn ->
-      case state.target_client.execute(state.request, opts) do
-        {:ok, %ExecutionResult{} = result} ->
-          send(owner, {:execution_plane_active, {:output, %{"execution_result" => result}}})
-          send(owner, {:execution_plane_active, {:terminal, "completed", result}})
+    with {:ok, pid} <- Task.start(fn -> run_legacy_effect(state, opts, owner) end) do
+      {:ok, %{worker_owned_task: pid, monitor_pid: pid}}
+    end
+  end
 
-        {:error, %ExecutionResult{} = result} ->
-          send(owner, {:execution_plane_active, {:terminal, "failed", result}})
+  defp run_legacy_effect(state, opts, owner) do
+    case state.target_client.execute(state.request, opts) do
+      {:ok, %ExecutionResult{} = result} ->
+        send(owner, {:execution_plane_active, {:output, %{"execution_result" => result}}})
+        send(owner, {:execution_plane_active, {:terminal, "completed", result}})
 
-        {:error, reason} ->
-          send(owner, {:execution_plane_active, {:error, reason}})
-      end
-    end)
+      {:error, %ExecutionResult{} = result} ->
+        send(owner, {:execution_plane_active, {:terminal, "failed", result}})
+
+      {:error, reason} ->
+        send(owner, {:execution_plane_active, {:error, reason}})
+    end
   end
 
   defp active_call(module, callback, args) do

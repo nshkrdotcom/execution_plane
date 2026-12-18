@@ -563,6 +563,7 @@ defmodule ExecutionPlane.Node.Server do
              generation
            ) do
       evidence(state, request, "execution.started", execution_request, decision)
+      :ok = ExecutionWorker.start_effect(worker)
 
       {:ok,
        ActiveExecution.new!(%{

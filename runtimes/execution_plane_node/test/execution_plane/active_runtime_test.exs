@@ -3,6 +3,7 @@ defmodule ExecutionPlane.NodeActiveRuntimeTest.ActiveLane do
 
   alias ExecutionPlane.ExecutionResult
   alias ExecutionPlane.Lane.Capabilities
+  alias ExecutionPlane.Node.ExecutionRegistry
 
   def lane_id, do: :process
 
@@ -25,8 +26,16 @@ defmodule ExecutionPlane.NodeActiveRuntimeTest.ActiveLane do
     do: raise("active admission must not synchronously enter stream/2")
 
   def active_start(request, owner, opts) do
-    if delay = Keyword.get(opts, :start_delay_ms), do: Process.sleep(delay)
     probe = Keyword.fetch!(opts, :probe)
+
+    if registry = Keyword.get(opts, :registry) do
+      send(
+        probe,
+        {:registered_at_start, ExecutionRegistry.lookup(registry, request.execution_ref)}
+      )
+    end
+
+    if delay = Keyword.get(opts, :start_delay_ms), do: Process.sleep(delay)
     pid = spawn(fn -> loop(request, owner, probe) end)
     send(probe, {:lower_started, request.execution_ref, pid})
     if burst = Keyword.get(opts, :burst), do: send(pid, {:burst, burst})
@@ -112,10 +121,13 @@ defmodule ExecutionPlane.NodeActiveRuntimeTest do
     %{registry: registry, server: server, supervisor: supervisor}
   end
 
-  test "admission returns promptly and lifecycle stays behind an opaque ref", %{server: server} do
+  test "admission returns promptly and lifecycle stays behind an opaque ref", %{
+    registry: registry,
+    server: server
+  } do
     :ok =
       Server.register_lane(server, ActiveLane,
-        active_options: [probe: self(), start_delay_ms: 200]
+        active_options: [probe: self(), registry: registry, start_delay_ms: 200]
       )
 
     started_at = System.monotonic_time(:millisecond)
@@ -123,6 +135,8 @@ defmodule ExecutionPlane.NodeActiveRuntimeTest do
     elapsed = System.monotonic_time(:millisecond) - started_at
 
     assert elapsed < 150
+    assert_receive {:registered_at_start, {:ok, %{generation: generation}}}
+    assert generation == active.fence
     assert active.node_id == "active-node"
     assert active.lane_id == "process"
     assert active.state == "accepted"
@@ -222,6 +236,40 @@ defmodule ExecutionPlane.NodeActiveRuntimeTest do
              )
   end
 
+  test "a restarted coordinator can read the living worker and replay its terminal receipt", %{
+    registry: registry,
+    server: server,
+    supervisor: supervisor
+  } do
+    assert {:ok, active} = DistributedClient.start(request(), server: server)
+    assert_receive {:lower_started, ref, _lower_pid}
+
+    assert :ok = stop_supervised(Server)
+
+    start_supervised!(
+      {Server,
+       name: server,
+       node_id: "active-node",
+       execution_registry: registry,
+       execution_supervisor: supervisor,
+       execution_cleanup_after_ms: 100}
+    )
+
+    assert {:error, :stale_execution_fence} =
+             DistributedClient.status(active.execution_ref,
+               server: server,
+               fence: active.fence + 1
+             )
+
+    opts = [server: server, fence: active.fence]
+    assert {:ok, %{state: "running"}} = DistributedClient.status(active.execution_ref, opts)
+    assert :ok = DistributedClient.end_input(active.execution_ref, opts)
+    assert :ok = DistributedClient.subscribe(active.execution_ref, self(), opts)
+
+    assert %Event{payload: %{"terminal_state" => "completed"}} =
+             ref |> collect_until_receipt() |> List.last()
+  end
+
   test "distributed target is trusted configuration and never atomized from input" do
     assert {:error, :invalid_runtime_server} =
              DistributedClient.status("exec-1", server: "server@untrusted")
@@ -244,7 +292,7 @@ defmodule ExecutionPlane.NodeActiveRuntimeTest do
          node_id: "bounded-node",
          execution_registry: registry,
          execution_supervisor: supervisor,
-         execution_event_limit: 3},
+         execution_event_limit: 1},
         id: server
       )
     )

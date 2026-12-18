@@ -19,12 +19,12 @@ session lifecycle backed by Erlang/OTP `:httpc` asynchronous request IDs and
 ```elixir
 def deps do
   [
-    {:execution_plane_http, "~> 0.2.1"}
+    {:execution_plane_http, "~> 0.2.2"}
   ]
 end
 ```
 
-All commands default to the published `execution_plane ~> 0.3.0` core package.
+All commands default to the published `execution_plane ~> 0.3.4` core package.
 Workspace development can select a local source through the standard
 `MIX_WORKSPACE_OPS_BOOTSTRAP` hook. No registry tooling is required.
 

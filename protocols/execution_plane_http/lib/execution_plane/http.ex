@@ -117,8 +117,10 @@ defmodule ExecutionPlane.HTTP do
   @doc """
   Awaits a cancelable unary session's terminal kernel result.
 
-  If `timeout` expires, the underlying request is cancelled before
-  `{:error, :timeout}` is returned.
+  If `timeout` expires, the worker is asked to cancel. Cancellation
+  acknowledgment and worker exit share a five-second cleanup budget.
+  Returns `{:error, :timeout}` after the worker exits, or a cleanup error
+  if cancellation or the worker join fails.
   """
   @spec await_unary(UnarySession.t(), timeout()) ::
           {:ok, KernelExecutionResult.t()} | {:error, KernelExecutionResult.t() | term()}
@@ -136,6 +138,14 @@ defmodule ExecutionPlane.HTTP do
   """
   @spec cancel_unary(UnarySession.t(), term()) :: :ok | {:error, term()}
   defdelegate cancel_unary(session, reason), to: UnarySession, as: :cancel
+
+  @doc "Requests stop for an opt-in local HTTP execution attempt."
+  defdelegate request_stop_v1(session, execution_id, attempt_id, reason, timeout_ms),
+    to: ExecutionPlane.HTTP.ActiveSession
+
+  @doc "Observes an opt-in local HTTP execution attempt's settlement."
+  defdelegate await_settlement_v1(session, execution_id, attempt_id, timeout_ms),
+    to: ExecutionPlane.HTTP.ActiveSession
 
   @spec unary(map() | keyword(), keyword()) ::
           {:ok, KernelExecutionResult.t()} | {:error, KernelExecutionResult.t()}

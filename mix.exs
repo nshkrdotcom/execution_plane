@@ -38,9 +38,9 @@ defmodule ExecutionPlane.Workspace.MixProject do
 
   defp deps do
     [
-      {:blitz, "~> 0.4.1", runtime: false},
-      {:weld, "~> 0.10.0", only: [:dev, :test], runtime: false},
-      {:ex_doc, "~> 0.40.4", only: :dev, runtime: false}
+      {:blitz, "~> 0.6.1", runtime: false},
+      {:weld, "~> 0.20.4", only: [:dev, :test], runtime: false},
+      {:ex_doc, "~> 0.40.5", only: :dev, runtime: false}
     ]
   end
 
@@ -68,22 +68,12 @@ defmodule ExecutionPlane.Workspace.MixProject do
       isolation: [
         deps_path: true,
         build_path: true,
-        lockfile: true,
         hex_home: "_build/hex",
         unset_env: ["HEX_API_KEY"]
       ],
-      parallelism: [
-        max_concurrency: nil,
-        multiplier: :auto,
-        base: [
-          deps_get: 4,
-          ci: 4
-        ],
-        overrides: []
-      ],
       tasks: [
         deps_get: [args: ["deps.get"], preflight?: false],
-        ci: [args: ["ci"], color: true]
+        ci: [args: ["ci"], mix_env: :dev, color: true]
       ]
     ]
   end

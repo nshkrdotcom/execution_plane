@@ -55,21 +55,13 @@ defmodule ExecutionPlane.Node.TargetClient.Adapter do
   def active_end_input(handle, opts),
     do: active_lane_call(opts, :active_end_input, [handle, opts])
 
-  def active_cancel(handle, reason, opts) do
-    adapter = Keyword.fetch!(opts, :lane_adapter)
-
-    cond do
-      function_exported?(adapter, :active_cancel, 3) ->
-        adapter.active_cancel(handle, reason, opts)
-
-      is_pid(handle) ->
-        Process.exit(handle, :kill)
-        :ok
-
-      true ->
-        {:error, :lane_cancel_not_supported}
-    end
+  def active_cancel(%{legacy_task: pid, monitor_pid: pid}, _reason, _opts) when is_pid(pid) do
+    Process.exit(pid, :kill)
+    :ok
   end
+
+  def active_cancel(handle, reason, opts),
+    do: active_lane_call(opts, :active_cancel, [handle, reason, opts], :lane_cancel_not_supported)
 
   def active_event(handle, message, opts) do
     adapter = Keyword.fetch!(opts, :lane_adapter)
@@ -82,28 +74,32 @@ defmodule ExecutionPlane.Node.TargetClient.Adapter do
   end
 
   defp start_legacy_task(adapter, request, owner, opts) do
-    Task.start(fn ->
-      case adapter.execute(request, opts) do
-        {:ok, result} ->
-          send(owner, {:execution_plane_active, {:output, %{"execution_result" => result}}})
-          send(owner, {:execution_plane_active, {:terminal, "completed", result}})
-
-        {:error, %ExecutionPlane.ExecutionResult{} = result} ->
-          send(owner, {:execution_plane_active, {:terminal, "failed", result}})
-
-        {:error, reason} ->
-          send(owner, {:execution_plane_active, {:error, reason}})
-      end
-    end)
+    with {:ok, pid} <- Task.start(fn -> execute_legacy(adapter, request, owner, opts) end) do
+      {:ok, %{legacy_task: pid, monitor_pid: pid}}
+    end
   end
 
-  defp active_lane_call(opts, callback, args) do
+  defp execute_legacy(adapter, request, owner, opts) do
+    case adapter.execute(request, opts) do
+      {:ok, result} ->
+        send(owner, {:execution_plane_active, {:output, %{"execution_result" => result}}})
+        send(owner, {:execution_plane_active, {:terminal, "completed", result}})
+
+      {:error, %ExecutionPlane.ExecutionResult{} = result} ->
+        send(owner, {:execution_plane_active, {:terminal, "failed", result}})
+
+      {:error, reason} ->
+        send(owner, {:execution_plane_active, {:error, reason}})
+    end
+  end
+
+  defp active_lane_call(opts, callback, args, unsupported \\ :lane_active_lifecycle_not_supported) do
     adapter = Keyword.fetch!(opts, :lane_adapter)
 
     if function_exported?(adapter, callback, length(args)) do
       apply(adapter, callback, args)
     else
-      {:error, :lane_active_lifecycle_not_supported}
+      {:error, unsupported}
     end
   end
 end

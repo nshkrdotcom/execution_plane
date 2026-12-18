@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.2 - 2026-12-18
+
+- Add opt-in attempt settlement for owned local HTTP sessions when paired with a V1-capable Core. Report unverified transport stop as unresolved.
+
+- Preserve lower cancellation failures alongside the original failure when the runtime gateway unwinds a failed operation.
+
+- Bound unary cancellation acknowledgment and worker join under one cleanup budget.
+- Monitor active HTTP owners and cancel their request on owner exit.
+- Update ExDoc to 0.40.5 in the package requirement and lockfile.
+
 ## 0.2.1 - 2026-11-11
 
 - Refresh dependency requirements and the Hex lockfile.

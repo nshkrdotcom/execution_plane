@@ -3,7 +3,7 @@ if bootstrap = System.get_env("MIX_WORKSPACE_OPS_BOOTSTRAP"), do: Code.require_f
 defmodule ExecutionPlaneJsonRpc.MixProject do
   use Mix.Project
 
-  @version "0.2.3"
+  @version "0.2.4"
   @source_url "https://github.com/nshkrdotcom/execution_plane"
   @homepage_url "https://hex.pm/packages/execution_plane_jsonrpc"
   @docs_url "https://hexdocs.pm/execution_plane_jsonrpc"
@@ -42,7 +42,7 @@ defmodule ExecutionPlaneJsonRpc.MixProject do
     ]
   end
 
-  defp execution_plane_dep, do: workspace_dep({:execution_plane, "~> 0.3.3"})
+  defp execution_plane_dep, do: workspace_dep({:execution_plane, "~> 0.3.4"})
 
   defp workspace_dep(committed) do
     if function_exported?(MixWorkspaceOpsBootstrap, :dep, 2),

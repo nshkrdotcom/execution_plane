@@ -3,7 +3,7 @@ if bootstrap = System.get_env("MIX_WORKSPACE_OPS_BOOTSTRAP"), do: Code.require_f
 defmodule ExecutionPlaneProcess.MixProject do
   use Mix.Project
 
-  @version "0.3.4"
+  @version "0.3.5"
   @source_url "https://github.com/nshkrdotcom/execution_plane"
   @homepage_url "https://hex.pm/packages/execution_plane_process"
   @docs_url "https://hexdocs.pm/execution_plane_process"
@@ -39,10 +39,10 @@ defmodule ExecutionPlaneProcess.MixProject do
 
   defp deps do
     [
-      workspace_dep({:execution_plane, "~> 0.3.3"}),
+      workspace_dep({:execution_plane, "~> 0.3.4"}),
       workspace_dep({:ground_plane_contracts, "~> 0.1.1"}),
       # Later 2.6 releases fetch the latest GitHub helper even across wire protocol changes.
-      {:erlexec, "2.6.0"},
+      {:erlexec, "2.7.0"},
       {:jason, "~> 1.4.5"},
       {:telemetry, "~> 1.4.3"},
       {:ex_doc, "~> 0.40.5", only: :dev, runtime: false},

@@ -93,6 +93,153 @@ defmodule ExecutionPlane.HTTP.ActiveAdapterTest do
     stop_http_server(slow_server)
   end
 
+  if Code.ensure_loaded?(ExecutionPlane.Runtime.SettlementReceipt.V1) do
+    test "settlement scopes cancellation to an attempt and preserves unverified cleanup" do
+      {server, endpoint} = start_http_server(:observe_close)
+      request = execution_request(endpoint, "unary")
+      execution_id = request.execution_ref
+
+      assert {:ok, session} =
+               HTTP.active_start(request, self(),
+                 endpoints: %{"endpoint://test" => endpoint},
+                 header_policies: %{"headers://test" => %{}},
+                 settlement_attempt_id: "first"
+               )
+
+      assert_receive {:http_server_request, ^server}, 1_000
+
+      assert {:error, :unknown_handle} =
+               HTTP.request_stop_v1(session, execution_id, "wrong", :user_requested, 100)
+
+      assert {:error, :wait_timeout} =
+               HTTP.request_stop_v1(session, execution_id, "first", :user_requested, 0)
+
+      assert {:ok, :accepted} =
+               HTTP.request_stop_v1(session, execution_id, "first", :user_requested, 100)
+
+      assert {:ok, :already_requested} =
+               HTTP.request_stop_v1(session, execution_id, "first", :user_requested, 100)
+
+      assert {:ok, receipt} =
+               HTTP.await_settlement_v1(session, execution_id, "first", 100)
+
+      assert receipt.execution_id == execution_id
+      assert receipt.attempt_id == "first"
+      assert receipt.decision == :cancelled
+      assert receipt.interrupt_ack == :accepted
+      assert receipt.cleanup.status == :partial
+      refute :transport_closed in Enum.map(receipt.cleanup.achieved, & &1.kind)
+      assert_receive {:http_server_socket_closed, ^server, {:error, :closed}}, 1_000
+    end
+
+    test "a response already committed remains authoritative after a stop request" do
+      {_server, endpoint} = start_http_server("ok")
+      request = execution_request(endpoint, "unary")
+
+      assert {:ok, session} =
+               HTTP.active_start(request, self(),
+                 endpoints: %{"endpoint://test" => endpoint},
+                 header_policies: %{"headers://test" => %{}},
+                 settlement_attempt_id: "second"
+               )
+
+      assert {:ok, %{decision: :completed, interrupt_ack: :not_requested} = receipt} =
+               HTTP.await_settlement_v1(session, request.execution_ref, "second", 1_000)
+
+      assert {:ok, {:already_decided, :completed}} =
+               HTTP.request_stop_v1(
+                 session,
+                 request.execution_ref,
+                 "second",
+                 :user_requested,
+                 100
+               )
+
+      assert {:ok, ^receipt} =
+               HTTP.await_settlement_v1(session, request.execution_ref, "second", 100)
+    end
+
+    test "an expired receipt does not reopen the execution decision" do
+      {_server, endpoint} = start_http_server("ok")
+      request = execution_request(endpoint, "unary")
+
+      assert {:ok, session} =
+               HTTP.active_start(request, self(),
+                 endpoints: %{"endpoint://test" => endpoint},
+                 header_policies: %{"headers://test" => %{}},
+                 settlement_attempt_id: "expiry",
+                 settlement_retention_ms: 10
+               )
+
+      assert_receive {:http_server_response_sent, _sender}, 1_000
+      assert_expired(session, request.execution_ref, 100)
+
+      assert {:ok, {:already_decided, :completed}} =
+               HTTP.request_stop_v1(
+                 session,
+                 request.execution_ref,
+                 "expiry",
+                 :user_requested,
+                 100
+               )
+    end
+
+    defp assert_expired(session, execution_id, tries) when tries > 0 do
+      case HTTP.await_settlement_v1(session, execution_id, "expiry", 25) do
+        {:error, :expired_handle} ->
+          :ok
+
+        _ ->
+          Process.sleep(10)
+          assert_expired(session, execution_id, tries - 1)
+      end
+    end
+
+    defp assert_expired(_session, _execution_id, 0), do: flunk("receipt did not expire")
+  else
+    test "an older installed Core rejects opt-in settlement before HTTP dispatch" do
+      request = execution_request("http://127.0.0.1:1", "unary")
+
+      assert {:error, {:unsupported_capability, :execution_settlement}} =
+               HTTP.active_start(request, self(),
+                 endpoints: %{"endpoint://test" => "http://127.0.0.1:1"},
+                 header_policies: %{"headers://test" => %{}},
+                 settlement_attempt_id: "first"
+               )
+    end
+  end
+
+  test "active HTTP owner death closes the request socket and session" do
+    {server, endpoint} = start_http_server(:observe_close)
+    request = execution_request(endpoint, "incremental")
+    test_pid = self()
+
+    owner =
+      spawn(fn ->
+        result =
+          HTTP.active_start(request, self(),
+            endpoints: %{"endpoint://test" => endpoint},
+            header_policies: %{"headers://test" => %{}}
+          )
+
+        send(test_pid, {:active_session, self(), result})
+
+        receive do
+          :finish -> :ok
+        end
+      end)
+
+    on_exit(fn -> Process.exit(owner, :kill) end)
+    assert_receive {:active_session, ^owner, {:ok, session}}, 1_000
+    assert_receive {:http_server_request, ^server}, 1_000
+    monitor = Process.monitor(session)
+
+    Process.exit(owner, :kill)
+
+    assert_receive {:http_server_socket_closed, ^server, {:error, :closed}}, 1_000
+    assert_receive {:DOWN, ^monitor, :process, ^session, :normal}, 1_000
+  end
+
   test "untrusted endpoint refs fail closed without an HTTP request" do
     request = execution_request("http://127.0.0.1:1", "unary")
 
@@ -153,6 +300,10 @@ defmodule ExecutionPlane.HTTP.ActiveAdapterTest do
         send(owner, {:http_server_request, self()})
 
         case response do
+          :observe_close ->
+            result = :gen_tcp.recv(socket, 0, 5_000)
+            send(owner, {:http_server_socket_closed, self(), result})
+
           :hold ->
             receive do
               :stop -> :ok
@@ -164,6 +315,7 @@ defmodule ExecutionPlane.HTTP.ActiveAdapterTest do
                 "connection: close\r\n\r\n#{body}"
 
             :ok = :gen_tcp.send(socket, payload)
+            send(owner, {:http_server_response_sent, self()})
         end
 
         :gen_tcp.close(socket)
