@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.4 - 2026-12-18
+
+- Refresh package dependencies and documentation builds for the December CLI releases.
+
 ## 0.3.3 - 2026-12-11
 
 - Add the native settlement receipt V1 type with a bounded wire codec and attempt-scoped evidence validation.
