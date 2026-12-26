@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.6 - 2026-12-25
+
+- Require Execution Plane 0.3.5 and refresh the lockfile, including `earmark_parser` 1.4.49.
+
 ## 0.3.5 - 2026-12-18
 
 - Use erlexec 2.7.0 and verify the native helper with process lifecycle tests.

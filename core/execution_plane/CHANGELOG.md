@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.5 - 2026-12-25
+
+- Refresh the lockfile, including `earmark_parser` 1.4.49.
+
 ## 0.3.4 - 2026-12-18
 
 - Refresh package dependencies and documentation builds for the December CLI releases.

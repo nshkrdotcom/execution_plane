@@ -17,7 +17,7 @@ below provider semantics.
 ```elixir
 def deps do
   [
-    {:execution_plane_jsonrpc, "~> 0.2.4"}
+    {:execution_plane_jsonrpc, "~> 0.2.5"}
   ]
 end
 ```

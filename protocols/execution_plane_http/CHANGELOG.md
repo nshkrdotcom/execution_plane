@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.3 - 2026-12-25
+
+- Require Execution Plane 0.3.5 and refresh the lockfile, including `earmark_parser` 1.4.49.
+
 ## 0.2.2 - 2026-12-18
 
 - Add opt-in attempt settlement for owned local HTTP sessions when paired with a V1-capable Core. Report unverified transport stop as unresolved.
