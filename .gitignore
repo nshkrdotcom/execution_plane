@@ -35,3 +35,6 @@ execution_plane_*-*.tar
 **/*.beam
 **/*.plt
 **/*.plt.hash
+
+# Local Blitz task receipts
+/.blitz/state/states/
