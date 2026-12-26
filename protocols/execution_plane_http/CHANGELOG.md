@@ -3,6 +3,8 @@
 ## 0.2.3 - 2026-12-25
 
 - Require Execution Plane 0.3.5 and refresh the lockfile, including `earmark_parser` 1.4.49.
+- Use a sibling Execution Plane checkout for local Mix when that checkout is
+  present. Hex packaging still declares the Hex requirement.
 
 ## 0.2.2 - 2026-12-18
 

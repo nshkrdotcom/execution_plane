@@ -3,6 +3,8 @@
 ## 0.3.5 - 2026-12-25
 
 - Refresh the lockfile, including `earmark_parser` 1.4.49.
+- Resolve published Ground Plane packages from Hex without a workspace
+  bootstrap environment variable.
 
 ## 0.3.4 - 2026-12-18
 

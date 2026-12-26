@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## 0.2.5 - 2026-12-25
 
 - Require Execution Plane 0.3.5 and refresh the lockfile, including `earmark_parser` 1.4.49.
+- Use a sibling Execution Plane checkout for local Mix when that checkout is
+  present. Hex packaging still declares the Hex requirement.
 
 ## 0.2.4 - 2026-12-18
 

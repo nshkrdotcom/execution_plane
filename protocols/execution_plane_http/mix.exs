@@ -1,5 +1,3 @@
-if bootstrap = System.get_env("MIX_WORKSPACE_OPS_BOOTSTRAP"), do: Code.require_file(bootstrap)
-
 defmodule ExecutionPlaneHttp.MixProject do
   use Mix.Project
 
@@ -40,13 +38,25 @@ defmodule ExecutionPlaneHttp.MixProject do
   end
 
   defp execution_plane_dep do
-    workspace_dep({:execution_plane, @execution_plane_version})
+    sibling_dep(:execution_plane, @execution_plane_version, "../../core/execution_plane")
   end
 
-  defp workspace_dep(committed) do
-    if function_exported?(MixWorkspaceOpsBootstrap, :dep, 2),
-      do: apply(MixWorkspaceOpsBootstrap, :dep, [committed, __DIR__]),
-      else: committed
+  defp sibling_dep(app, requirement, relative_path) do
+    if local_sibling?(relative_path) do
+      {app, path: relative_path, override: true}
+    else
+      {app, requirement}
+    end
+  end
+
+  defp local_sibling?(relative_path) do
+    not hex_packaging_task?() and
+      not Enum.member?(Path.split(__DIR__), "deps") and
+      File.exists?(Path.expand(Path.join(relative_path, "mix.exs"), __DIR__))
+  end
+
+  defp hex_packaging_task? do
+    Enum.any?(System.argv(), &(&1 in ["hex.build", "hex.publish"]))
   end
 
   defp package do
