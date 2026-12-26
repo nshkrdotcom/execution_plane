@@ -2,6 +2,7 @@ defmodule ExecutionPlane.Process.ActiveAdapter do
   @moduledoc false
 
   alias ExecutionPlane.ExecutionResult
+  alias ExecutionPlane.Process.Attempt
   alias ExecutionPlane.Process.RuntimeClientGateway
   alias ExecutionPlane.Process.Transport
   alias ExecutionPlane.ProcessExit
@@ -41,23 +42,44 @@ defmodule ExecutionPlane.Process.ActiveAdapter do
         headless_timeout_ms: deadline_timeout(family_request.deadline_at)
       ]
 
-      case Transport.start(transport_opts) do
-        {:ok, transport} ->
-          {:ok,
-           %{
-             transport: transport,
-             monitor_pid: transport,
-             token: token,
-             request: request,
-             input?: family_request.stdin_mode != "none"
-           }}
+      attempt = Keyword.get(opts, :attempt)
 
-        {:error, reason} ->
-          {:error, reason}
+      with :ok <- reserve(attempt), {:ok, transport} <- launch(transport_opts, attempt) do
+        {:ok,
+         %{
+           transport: transport,
+           monitor_pid: transport,
+           attempt: attempt,
+           token: token,
+           request: request,
+           input?: family_request.stdin_mode != "none"
+         }}
       end
     else
       false -> {:error, :invalid_process_materialization}
       {:error, _reason} = error -> error
+    end
+  end
+
+  defp reserve(nil), do: :ok
+  defp reserve(h), do: Attempt.reserve(h)
+  defp launch(opts, nil), do: Transport.start(opts)
+
+  defp launch(opts, h) do
+    case Transport.start(opts) do
+      {:ok, pid} = ok ->
+        case Attempt.bind(h, pid) do
+          :ok ->
+            ok
+
+          error ->
+            Transport.force_close(pid, 1000)
+            error
+        end
+
+      error ->
+        Attempt.finish(h, :failed)
+        error
     end
   end
 
@@ -68,6 +90,14 @@ defmodule ExecutionPlane.Process.ActiveAdapter do
 
   def end_input(%{input?: true, transport: transport}), do: Transport.end_input(transport)
   def end_input(%{input?: false}), do: {:error, :process_input_not_supported}
+
+  def cancel(%{attempt: %Attempt{} = h}, reason) do
+    case Attempt.close(h, reason) do
+      {:ok, %{cleanup: %{status: :clean}}} -> :ok
+      {:ok, _} -> {:error, :cleanup_unconfirmed}
+      error -> error
+    end
+  end
 
   def cancel(%{transport: transport}, _reason) do
     monitor = Process.monitor(transport)
@@ -111,10 +141,14 @@ defmodule ExecutionPlane.Process.ActiveAdapter do
     do: {:ok, {:status, %{"family" => "process", "transport_error" => inspect(error.reason)}}}
 
   def event(
-        %{token: token, request: request},
+        %{token: token, request: request} = handle,
         {@event_tag, token, {:exit, %ProcessExit{} = process_exit}}
       ) do
     status = if ProcessExit.successful?(process_exit), do: "succeeded", else: "failed"
+
+    if handle[:attempt],
+      do: Attempt.finish(handle.attempt, if(status == "succeeded", do: :completed, else: :failed))
+
     terminal_state = if status == "succeeded", do: "completed", else: "failed"
 
     result =

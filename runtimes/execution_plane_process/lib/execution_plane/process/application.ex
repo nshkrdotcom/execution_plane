@@ -9,6 +9,8 @@ defmodule ExecutionPlane.Process.Application do
   def start(_type, _args) do
     children = [
       {Task.Supervisor, name: ExecutionPlane.TaskSupervisor},
+      {DynamicSupervisor,
+       name: ExecutionPlane.Process.Attempt.Supervisor, strategy: :one_for_one},
       ExecutionPlane.Process.TransportSupervisor
     ]
 

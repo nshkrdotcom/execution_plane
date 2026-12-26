@@ -47,9 +47,11 @@ defmodule ExecutionPlane.Process.ActiveAdapterTest do
   test "a cooperative interrupt preserves the lower process exit code" do
     command = "trap 'exit 0' INT; echo ready; while read line; do :; done"
     request = execution_request("/bin/sh", ["-c", command], "pipe")
+    {:ok, h} = Process.Attempt.open()
 
     assert {:ok, handle} =
              Process.active_start(request, self(),
+               attempt: h,
                working_directories: %{"workspace://tmp" => "/tmp"},
                environment_materializations: %{"environment://empty" => %{}}
              )
@@ -58,6 +60,7 @@ defmodule ExecutionPlane.Process.ActiveAdapterTest do
     assert :ok = Process.active_cancel(handle, "cooperative_stop", [])
     assert {:ok, {:terminal, "completed", result}} = receive_active_event(handle)
     assert result.output["process_exit"]["code"] == 0
+    assert {:ok, %{decision: :cancelled, cleanup: %{status: :clean}}} = Process.Attempt.await(h)
     assert_eventually_disconnected(handle.transport)
   end
 

@@ -39,7 +39,7 @@ must be available before operating-system process launch.
 ```elixir
 def deps do
   [
-    {:execution_plane_process, "~> 0.3.6"}
+    {:execution_plane_process, "~> 0.4.0"}
   ]
 end
 ```
@@ -60,7 +60,11 @@ See [installation](https://github.com/nshkrdotcom/execution_plane/blob/main/runt
 ## Native helper
 
 Install a C++17 compiler and Make before running `mix deps.get` and `mix compile`.
-Process 0.3.6 pins erlexec 2.7.0. Use the matching native helper shipped for your platform or build from source.
+Process 0.4.0 pins erlexec 2.7.0. Use the matching native helper shipped for your platform or build from source.
+
+## Observing cleanup
+
+Track dedicated process transports with `ExecutionPlane.Process.Attempt`. A cancellation acknowledgment records a decision. A clean receipt confirms closure of the dedicated transport only. It cannot certify descendant or remote provider termination. Await the handle within 30 seconds of settlement.
 
 ## License
 

@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.0] - 2026-12-25
+
+### Added
+
+- Track dedicated process transports with `ExecutionPlane.Process.Attempt`.
+
 ## [0.3.6] - 2026-12-25
 
 - Require Execution Plane 0.3.5 and refresh the lockfile, including `earmark_parser` 1.4.49.
@@ -106,6 +112,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Initial release.
 
+[0.4.0]: https://github.com/nshkrdotcom/execution_plane/compare/execution_plane_process-v0.3.6...execution_plane_process-v0.4.0
 [0.3.6]: https://github.com/nshkrdotcom/execution_plane/compare/execution_plane_process-v0.3.5...execution_plane_process-v0.3.6
 [0.3.5]: https://github.com/nshkrdotcom/execution_plane/compare/execution_plane_process-v0.3.4...execution_plane_process-v0.3.5
 [0.3.4]: https://github.com/nshkrdotcom/execution_plane/compare/execution_plane_process-v0.3.3...execution_plane_process-v0.3.4
