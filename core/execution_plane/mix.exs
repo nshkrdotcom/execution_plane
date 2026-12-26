@@ -72,8 +72,6 @@ defmodule ExecutionPlane.MixProject do
         {"CHANGELOG.md", filename: "changelog"},
         {"LICENSE", filename: "license"},
         {"guides/index.md", filename: "guides_index"},
-        {"technical/02_repo_topology_and_package_map.md", filename: "repo_topology"},
-        {"technical/07_brain_spine_and_harness_alignment.md", filename: "brain_spine_alignment"},
         {"core/execution_plane_contracts/README.md", filename: "execution_plane_contracts"},
         {"core/execution_plane_kernel/README.md", filename: "execution_plane_kernel"},
         {"placements/execution_plane_local/README.md", filename: "execution_plane_local"},
@@ -83,11 +81,7 @@ defmodule ExecutionPlane.MixProject do
       ],
       groups_for_extras: [
         Overview: ["README.md", "guides/index.md"],
-        Publishing: ["CHANGELOG.md", "LICENSE"],
-        Technical: [
-          "technical/02_repo_topology_and_package_map.md",
-          "technical/07_brain_spine_and_harness_alignment.md"
-        ],
+        Project: ["CHANGELOG.md", "LICENSE"],
         "Package Homes": [
           "core/execution_plane_contracts/README.md",
           "core/execution_plane_kernel/README.md",
@@ -136,8 +130,6 @@ defmodule ExecutionPlane.MixProject do
           placements/execution_plane_local/.formatter.exs
           placements/execution_plane_local/README.md
           placements/execution_plane_ssh/README.md
-          technical/02_repo_topology_and_package_map.md
-          technical/07_brain_spine_and_harness_alignment.md
         )
     ]
   end

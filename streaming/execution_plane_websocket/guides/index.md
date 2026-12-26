@@ -5,7 +5,6 @@ package root.
 
 - [Installation](installation.md)
 - [Usage](usage.md)
-- [Publishing](publishing.md)
 
 This package owns the lower WebSocket connection lifecycle only. Provider or
 product frame semantics stay above this lane.

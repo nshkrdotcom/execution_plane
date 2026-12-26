@@ -7,7 +7,6 @@ package root.
 
 - [Installation](installation.md)
 - [Usage](usage.md)
-- [Publishing](publishing.md)
 
 This package owns lower JSON-RPC framing and correlation only. Session or
 provider semantics stay above this lane.

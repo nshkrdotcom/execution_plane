@@ -5,7 +5,6 @@ root.
 
 - [Installation](installation.md)
 - [Usage](usage.md)
-- [Publishing](publishing.md)
 
 This package owns lower unary HTTP execution, including physical cancellation
 of active unary `:httpc` requests. Provider or product semantics stay above

@@ -1,13 +1,13 @@
+<p align="center">
+  <img src="assets/execution_plane_http.svg" alt="Execution Plane HTTP" width="200" height="200">
+</p>
+
+<p align="center">
+  <a href="https://github.com/nshkrdotcom/execution_plane"><img src="https://img.shields.io/badge/GitHub-nshkrdotcom%2Fexecution__plane-24292e?logo=github" alt="GitHub"></a>
+  <a href="https://github.com/nshkrdotcom/execution_plane/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT License"></a>
+</p>
+
 # Execution Plane HTTP
-
-<p align="center">
-  <img src="assets/execution_plane_http.svg" width="200" height="200" alt="Execution Plane HTTP logo">
-</p>
-
-<p align="center">
-  <a href="https://github.com/nshkrdotcom/execution_plane"><img alt="GitHub" src="https://img.shields.io/badge/github-nshkrdotcom%2Fexecution_plane-24292f?logo=github"></a>
-  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue.svg"></a>
-</p>
 
 `execution_plane_http` owns the lower unary HTTP lane and lane-adapter
 boundary for request/response execution. Version 0.2.0 adds a cancelable unary
@@ -25,8 +25,6 @@ end
 ```
 
 All commands default to the published `execution_plane ~> 0.3.5` core package.
-Workspace development can select a local source through the standard
-`MIX_WORKSPACE_OPS_BOOTSTRAP` hook. No registry tooling is required.
 
 ## Unary execution
 
@@ -66,5 +64,8 @@ the lower execution outcome or raw payload.
 
 ## Guides
 
-The HexDocs menu includes the guide index, installation notes, usage notes,
-and publishing checklist for this package.
+See [installation](https://github.com/nshkrdotcom/execution_plane/blob/main/protocols/execution_plane_http/guides/installation.md) and [usage](https://github.com/nshkrdotcom/execution_plane/blob/main/protocols/execution_plane_http/guides/usage.md).
+
+## License
+
+Licensed under the [MIT License](LICENSE).

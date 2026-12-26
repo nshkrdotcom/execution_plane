@@ -99,16 +99,14 @@ defmodule ExecutionPlaneSse.MixProject do
         {"LICENSE", title: "License", filename: "license"},
         {"guides/index.md", title: "Guide Index", filename: "guides_index"},
         {"guides/installation.md", title: "Installation", filename: "installation"},
-        {"guides/usage.md", title: "Usage", filename: "usage"},
-        {"guides/publishing.md", title: "Publishing", filename: "publishing"}
+        {"guides/usage.md", title: "Usage", filename: "usage"}
       ],
       groups_for_extras: [
         Package: ["README.md", "CHANGELOG.md", "LICENSE"],
         Guides: [
           "guides/index.md",
           "guides/installation.md",
-          "guides/usage.md",
-          "guides/publishing.md"
+          "guides/usage.md"
         ]
       ]
     ]

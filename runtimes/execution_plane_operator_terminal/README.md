@@ -24,5 +24,4 @@ end
 
 ## Guides
 
-The HexDocs menu includes the guide index, installation notes, usage notes,
-and publishing checklist for this package.
+See [installation](https://github.com/nshkrdotcom/execution_plane/blob/main/runtimes/execution_plane_operator_terminal/guides/installation.md) and [usage](https://github.com/nshkrdotcom/execution_plane/blob/main/runtimes/execution_plane_operator_terminal/guides/usage.md).

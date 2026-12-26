@@ -5,7 +5,6 @@ package root.
 
 - [Installation](installation.md)
 - [Usage](usage.md)
-- [Publishing](publishing.md)
 
 This package owns subprocess launch and process-session mechanics only. Higher
 family semantics stay above this lane.

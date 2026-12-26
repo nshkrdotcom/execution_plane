@@ -5,7 +5,6 @@ package root.
 
 - [Installation](installation.md)
 - [Usage](usage.md)
-- [Publishing](publishing.md)
 
 This package hosts governed admission, the legacy one-shot compatibility
 surface, and active dispatch through `ExecutionPlane.Node.DistributedClient`.

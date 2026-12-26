@@ -1,13 +1,13 @@
+<p align="center">
+  <img src="assets/execution_plane_process.svg" alt="Execution Plane Process" width="200" height="200">
+</p>
+
+<p align="center">
+  <a href="https://github.com/nshkrdotcom/execution_plane"><img src="https://img.shields.io/badge/GitHub-nshkrdotcom%2Fexecution__plane-24292e?logo=github" alt="GitHub"></a>
+  <a href="https://github.com/nshkrdotcom/execution_plane/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT License"></a>
+</p>
+
 # Execution Plane Process
-
-<p align="center">
-  <img src="assets/execution_plane_process.svg" width="200" height="200" alt="Execution Plane Process logo">
-</p>
-
-<p align="center">
-  <a href="https://github.com/nshkrdotcom/execution_plane"><img alt="GitHub" src="https://img.shields.io/badge/github-nshkrdotcom%2Fexecution_plane-24292f?logo=github"></a>
-  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue.svg"></a>
-</p>
 
 `execution_plane_process` owns process launch, stdio, PTY, and long-lived
 process-session mechanics below family kits.
@@ -55,10 +55,13 @@ process-group cleanup are not used as substitutes.
 
 ## Guides
 
-The HexDocs menu includes the guide index, installation notes, usage notes,
-and publishing checklist for this package.
+See [installation](https://github.com/nshkrdotcom/execution_plane/blob/main/runtimes/execution_plane_process/guides/installation.md) and [usage](https://github.com/nshkrdotcom/execution_plane/blob/main/runtimes/execution_plane_process/guides/usage.md).
 
 ## Native helper
 
 Install a C++17 compiler and Make before running `mix deps.get` and `mix compile`.
 Process 0.3.6 pins erlexec 2.7.0. Use the matching native helper shipped for your platform or build from source.
+
+## License
+
+Licensed under the [MIT License](LICENSE).

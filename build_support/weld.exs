@@ -49,13 +49,11 @@
           extra_titles: %{
             "README.md" => "Overview",
             "guides/index.md" => "Package Guide",
-            "guides/code_smell_remediation.md" => "Code Smell Remediation",
             "CHANGELOG.md" => "Changelog",
             "LICENSE" => "License"
           },
           groups_for_extras: [
             {"Start Here", ["README.md", "guides/index.md"]},
-            {"Guides", ["guides/code_smell_remediation.md"]},
             {"Project", ["CHANGELOG.md", "LICENSE"]}
           ]
         ]
@@ -64,7 +62,6 @@
         docs: [
           "README.md",
           "guides/index.md",
-          "guides/code_smell_remediation.md",
           "CHANGELOG.md",
           "LICENSE"
         ],

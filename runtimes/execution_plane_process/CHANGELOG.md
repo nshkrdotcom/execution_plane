@@ -1,16 +1,21 @@
 # Changelog
 
-## 0.3.6 - 2026-12-25
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [0.3.6] - 2026-12-25
 
 - Require Execution Plane 0.3.5 and refresh the lockfile, including `earmark_parser` 1.4.49.
 - Use a sibling Execution Plane checkout for local Mix when that checkout is
   present. Hex packaging still declares the Hex requirement.
 
-## 0.3.5 - 2026-12-18
+## [0.3.5] - 2026-12-18
 
 - Use erlexec 2.7.0 and verify the native helper with process lifecycle tests.
 
-## 0.3.4 - 2026-12-11
+## [0.3.4] - 2026-12-11
 
 - Require Execution Plane 0.3.3 and pin erlexec 2.6.0 to build a matching native helper from source.
 - This temporary pin excludes later upstream SIGPIPE and process-group cleanup fixes. Revisit it when Hex ships a compatible source and helper pair.
@@ -22,7 +27,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## 0.3.3 - 2026-11-11
+## [0.3.3] - 2026-11-11
 
 - Refresh dependency requirements and the Hex lockfile.
 
@@ -100,3 +105,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Initial release.
+
+[0.3.6]: https://github.com/nshkrdotcom/execution_plane/compare/execution_plane_process-v0.3.5...execution_plane_process-v0.3.6
+[0.3.5]: https://github.com/nshkrdotcom/execution_plane/compare/execution_plane_process-v0.3.4...execution_plane_process-v0.3.5
+[0.3.4]: https://github.com/nshkrdotcom/execution_plane/compare/execution_plane_process-v0.3.3...execution_plane_process-v0.3.4
+[0.3.3]: https://github.com/nshkrdotcom/execution_plane/compare/execution_plane_process-v0.3.2...execution_plane_process-v0.3.3
+[0.3.2]: https://github.com/nshkrdotcom/execution_plane/compare/v0.3.1...execution_plane_process-v0.3.2
+[0.3.1]: https://github.com/nshkrdotcom/execution_plane/compare/execution_plane_process-v0.3.0...v0.3.1
+[0.3.0]: https://github.com/nshkrdotcom/execution_plane/compare/execution_plane_process-v0.2.0...execution_plane_process-v0.3.0
+[0.2.0]: https://github.com/nshkrdotcom/execution_plane/compare/execution_plane_process-v0.1.2...execution_plane_process-v0.2.0
+[0.1.2]: https://github.com/nshkrdotcom/execution_plane/compare/execution_plane_process-v0.1.1...execution_plane_process-v0.1.2
+[0.1.1]: https://github.com/nshkrdotcom/execution_plane/compare/execution_plane_process-v0.1.0...execution_plane_process-v0.1.1
+[0.1.0]: https://github.com/nshkrdotcom/execution_plane/releases/tag/execution_plane_process-v0.1.0

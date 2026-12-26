@@ -9,6 +9,3 @@ def deps do
   ]
 end
 ```
-
-Use a sibling path dependency while developing in the workspace. Use the Hex
-version when publishing.

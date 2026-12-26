@@ -5,7 +5,6 @@ root.
 
 - [Installation](installation.md)
 - [Usage](usage.md)
-- [Publishing](publishing.md)
 
 This package owns lower SSE framing and stream lifecycle only. Semantic-family
 event interpretation stays above this lane.
